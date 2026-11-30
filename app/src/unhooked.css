@@ -1,0 +1,595 @@
+/* Styles for the Unhooked screens (home, AI sparring, decoder). Builds on the tokens in styles.css. */
+
+/* ════════════════════════════════════════════════════════════════════════
+   Home
+   ════════════════════════════════════════════════════════════════════════ */
+.home__nav {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 0.4rem;
+}
+
+.home__lede {
+  max-width: 62ch;
+  margin: calc(-1 * clamp(0.5rem, 2vh, 1.25rem)) 0 clamp(1rem, 3vh, 1.75rem);
+  color: var(--ink-2);
+  font-size: 1.1rem;
+}
+
+/* The home page now scrolls, so the reset button sits after the footer instead of floating over the games. */
+.home__restart {
+  position: static;
+  align-self: center;
+  margin: 0 auto 1.25rem;
+}
+
+/* Comfortable tap targets for small text links. */
+.home__start,
+a.topbar__module {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.home__block {
+  margin-bottom: 1.5rem;
+  padding: 0.8rem 1.1rem 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.home__block h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.game-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.game-tiles--wide {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.game-tile__short {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.decode-cta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.2rem;
+  border: 2px solid color-mix(in srgb, var(--tone) 35%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--tone-soft);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--tone) 55%, transparent);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.12s ease;
+}
+
+.decode-cta:hover {
+  transform: translateY(-2px);
+}
+
+.decode-cta strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.decode-cta span span {
+  color: var(--ink-2);
+}
+
+.demo-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   AI sparring
+   ════════════════════════════════════════════════════════════════════════ */
+.intro-rules {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  color: var(--ink-2);
+}
+
+.intro-rules li + li {
+  margin-top: 0.2rem;
+}
+
+.intro-props,
+.spar__props {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.intro-props {
+  margin: 0.75rem 0 0.25rem;
+}
+
+.intro-props > strong,
+.spar__props summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+}
+
+.spar__props {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.85rem;
+}
+
+.spar__props summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.intro-props dl,
+.spar__props dl {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.5rem 0 0;
+}
+
+.intro-props dl div,
+.spar__props dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  font-size: 0.9rem;
+}
+
+.intro-props dt,
+.spar__props dt {
+  color: var(--muted);
+}
+
+.intro-props dd,
+.spar__props dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.intro-props p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0.5rem 0;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.toggle input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.2rem;
+  accent-color: var(--brand);
+}
+
+.toggle svg {
+  vertical-align: -2px;
+  color: var(--sun);
+}
+
+.spar__turns {
+  margin-left: auto;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.spar__group {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+}
+
+.coach-chip {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  max-width: 85%;
+  margin: 0.1rem 0 0.3rem;
+  padding: 0.4rem 0.7rem;
+  border-left: 3px solid var(--sun);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--sun-soft);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  animation: rise 0.3s ease both;
+}
+
+.coach-chip svg {
+  flex-shrink: 0;
+  align-self: center;
+  color: var(--warn);
+}
+
+.coach-chip strong {
+  white-space: nowrap;
+}
+
+.spar__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: 0.92rem;
+}
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.composer textarea,
+.decode-form__text {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.composer textarea:focus-visible,
+.decode-form__text:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand) 35%, transparent);
+  border-color: var(--brand);
+}
+
+.composer__send {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.composer__warning {
+  margin: 0.4rem 0 0;
+  color: var(--bad);
+  font-size: 0.88rem;
+}
+
+.spar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.spar__block {
+  color: var(--bad);
+}
+
+/* Debrief additions -------------------------------------------------------- */
+.flag-card__quote {
+  margin: 0.25rem 0 0;
+  padding-left: 0.6rem;
+  border-left: 2px solid color-mix(in srgb, var(--coral) 45%, transparent);
+  color: var(--ink-2);
+  font-style: italic;
+  font-size: 0.92rem;
+}
+
+.game-end__section h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bullets {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.bullets li + li {
+  margin-top: 0.3rem;
+}
+
+.skeleton {
+  height: 5.5rem;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--surface-2), var(--paper-2), var(--surface-2));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.skeleton--short {
+  width: 60%;
+  height: 2.5rem;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   Message decoder
+   ════════════════════════════════════════════════════════════════════════ */
+.decode-form {
+  justify-items: stretch;
+}
+
+.decode-form > .game-intro__icon,
+.decode-form > .btn {
+  justify-self: start;
+}
+
+.channel-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0.25rem;
+  padding: 0;
+  border: none;
+}
+
+.channel-pick legend {
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+}
+
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.8rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pill:focus-within {
+  outline: 3px solid color-mix(in srgb, var(--brand) 35%, transparent);
+}
+
+.pill--on {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-2);
+  font-weight: 700;
+}
+
+.decode-form__label {
+  margin-top: 0.5rem;
+  font-weight: 700;
+}
+
+.decode {
+  display: grid;
+  gap: 1rem;
+}
+
+.decode__redacted {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.decode__guess {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.decode__message {
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.decode__guess-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.verdict-btn--bad,
+.verdict--bad {
+  --v: var(--bad);
+  --v-soft: var(--bad-soft);
+}
+
+.verdict-btn--warn,
+.verdict--warn {
+  --v: var(--warn);
+  --v-soft: var(--warn-soft);
+}
+
+.verdict-btn--good,
+.verdict--good {
+  --v: var(--good);
+  --v-soft: var(--good-soft);
+}
+
+.verdict--neutral {
+  --v: var(--muted);
+  --v-soft: var(--surface-2);
+}
+
+.verdict-btn {
+  border: 2px solid var(--v);
+  background: var(--v-soft);
+  color: var(--ink);
+}
+
+.decode__result {
+  display: grid;
+  gap: 1rem;
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.9rem 1.1rem;
+  border-left: 5px solid var(--v);
+  border-radius: var(--radius);
+  background: var(--v-soft);
+}
+
+.verdict > svg {
+  flex-shrink: 0;
+  color: var(--v);
+}
+
+.verdict .display {
+  margin: 0;
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+}
+
+.decode__compare {
+  margin: 0;
+  font-weight: 600;
+}
+
+.decode__compare--good {
+  color: var(--good);
+}
+
+.decode__compare--bad {
+  color: var(--warn);
+}
+
+.decode__message .rush-flag {
+  cursor: pointer;
+}
+
+.rush-flag--open {
+  outline: 2px solid var(--bad);
+  outline-offset: 1px;
+}
+
+.flag-card--open {
+  box-shadow: 0 0 0 2px var(--coral);
+}
+
+.ask-yourself {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius);
+  background: var(--sun-soft);
+}
+
+.ask-yourself svg {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  color: var(--warn);
+}
+
+.ask-yourself strong {
+  display: block;
+}
+
+.topbar__module {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Phones: the top bar keeps one row. The logo word and button labels are hidden
+   visually but stay readable to screen readers. */
+@media (max-width: 560px) {
+  .topbar {
+    flex-wrap: nowrap;
+    gap: 0.6rem;
+  }
+
+  .topbar .logo__word,
+  .topbar .icon-btn--label span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .topbar .icon-btn--label {
+    padding-inline: 0.6rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .decode-cta {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .decode-cta > svg:last-child {
+    display: none;
+  }
+
+  .coach-chip {
+    max-width: 100%;
+  }
+}
