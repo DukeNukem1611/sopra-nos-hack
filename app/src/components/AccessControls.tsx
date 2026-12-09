@@ -1,7 +1,8 @@
-import { Volume2, VolumeX } from 'lucide-react';
-import { useT } from '../i18n/t';
+import { Languages, Volume2, VolumeX } from 'lucide-react';
+import { LANGS, type Lang } from '../i18n/langs';
 import { useSettings } from '../i18n/settings';
 import { stopSpeaking } from '../i18n/speech';
+import { useT } from '../i18n/t';
 
 /** Language, text size and read-aloud switches. Same everywhere, so people learn them once. */
 export function AccessControls() {
@@ -15,14 +16,18 @@ export function AccessControls() {
 
   return (
     <div className="access" role="group" aria-label="Accessibility">
-      <button
-        className="access__btn access__lang"
-        onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}
-        aria-label={lang === 'en' ? t('Switch to Hindi') : t('Switch to English')}
-        title={lang === 'en' ? t('Switch to Hindi') : t('Switch to English')}
-      >
-        {lang === 'en' ? 'हिंदी' : 'English'}
-      </button>
+      <label className="access__lang" title={t('Language')}>
+        <Languages size={15} aria-hidden="true" />
+        <span className="sr-only">{t('Language')}</span>
+        {/* Each language is listed in its own script, so people find theirs without reading English. */}
+        <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
+          {LANGS.map((l) => (
+            <option key={l.code} value={l.code} lang={l.bcp}>
+              {l.name}
+            </option>
+          ))}
+        </select>
+      </label>
       <button
         className={`access__btn ${largeText ? 'access__btn--on' : ''}`}
         onClick={toggleLargeText}

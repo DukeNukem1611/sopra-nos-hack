@@ -1,26 +1,54 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { create } from 'zustand';
 import { HI } from './hi';
-import { useSettings, type Lang } from './settings';
+import type { Lang } from './langs';
+import { useSettings } from './settings';
 import { speak } from './speech';
 
 export type Vars = Record<string, string | number>;
+type Dict = Record<string, string>;
 
 const fill = (s: string, vars?: Vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => String(vars[k] ?? m)) : s);
 
-// Development aid: every string shown in Hindi without a translation is collected here.
-// Inspect it in the browser console with `__missingHindi`.
-const missing = import.meta.env.DEV ? new Set<string>() : null;
-if (missing) (globalThis as { __missingHindi?: Set<string> }).__missingHindi = missing;
+// Hindi ships in the main bundle; the other dictionaries load the first time their language is chosen.
+const LOADERS: Partial<Record<Lang, () => Promise<Dict>>> = {
+  bn: () => import('./dict/bn').then((m) => m.BN),
+  mr: () => import('./dict/mr').then((m) => m.MR),
+  ta: () => import('./dict/ta').then((m) => m.TA),
+  te: () => import('./dict/te').then((m) => m.TE),
+};
+
+const useDicts = create<{ loaded: Partial<Record<Lang, Dict>> }>(() => ({ loaded: { hi: HI } }));
+
+/** Starts loading a language's dictionary; screens re-render in that language when it arrives. */
+export function loadDict(lang: Lang) {
+  const load = LOADERS[lang];
+  if (!load || useDicts.getState().loaded[lang]) return;
+  void load().then((dict) => useDicts.setState((s) => ({ loaded: { ...s.loaded, [lang]: dict } })));
+}
+
+// Development aid: every string shown without a translation is collected per language.
+// Inspect it in the browser console with `__missingStrings`.
+const missing = import.meta.env.DEV ? new Map<Lang, Set<string>>() : null;
+if (missing) (globalThis as { __missingStrings?: typeof missing }).__missingStrings = missing;
 
 /** Translates an English string (the dictionary key) into the given language; falls back to English. */
 export function translate(lang: Lang, s: string, vars?: Vars): string {
-  if (missing && lang === 'hi' && !(s in HI) && /[a-z]/i.test(s)) missing.add(s);
-  return fill(lang === 'hi' ? (HI[s] ?? s) : s, vars);
+  if (lang === 'en') return fill(s, vars);
+  const dict = useDicts.getState().loaded[lang];
+  if (missing && dict && !(s in dict) && /[a-z]/i.test(s)) {
+    if (!missing.has(lang)) missing.set(lang, new Set());
+    missing.get(lang)!.add(s);
+  }
+  return fill(dict?.[s] ?? s, vars);
 }
 
 export function useT() {
   const lang = useSettings((s) => s.lang);
-  return useCallback((s: string, vars?: Vars) => translate(lang, s, vars), [lang]);
+  // Subscribing to the loaded dictionary re-renders the screen once it arrives.
+  const dict = useDicts((s) => s.loaded[lang]);
+  useEffect(() => loadDict(lang), [lang]);
+  return useCallback((s: string, vars?: Vars) => translate(lang, s, vars), [lang, dict]);
 }
 
 /** Speaks `text` whenever it changes, if read-aloud is switched on. `voice` pins the voice for untranslated text. */

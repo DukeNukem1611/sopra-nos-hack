@@ -19,7 +19,7 @@ export interface SparScenario {
   channel: SparChannel;
   contact: { name: string; detail: string };
   tone: 'coral' | 'violet' | 'sky' | 'sun' | 'brand';
-  icon: 'briefcase' | 'thumbsUp' | 'keyRound' | 'siren';
+  icon: 'briefcase' | 'thumbsUp' | 'keyRound' | 'siren' | 'handCoins' | 'arrowLeftRight';
   minutes: number;
   /** The scammer's first message, shown without an API call. */
   opener: string;
@@ -160,6 +160,67 @@ export const SCENARIOS: SparScenario[] = [
       'If you transferred money, call 1930 immediately and your bank on its official number.',
     ],
   },
+  {
+    id: 'loan-app',
+    title: 'The Instant Loan',
+    tagline: '₹10,000 in 10 minutes, no documents. Just allow a few permissions.',
+    short: 'An instant-loan app that turns into threats',
+    channel: 'whatsapp',
+    contact: { name: 'QuickRupee Loans', detail: '+91 8XXXX X2207 · not in your contacts' },
+    tone: 'sun',
+    icon: 'handCoins',
+    minutes: 4,
+    opener:
+      'Hello! 🎉 Your QuickRupee loan of ₹10,000 is PRE-APPROVED ✅\nNo CIBIL check, no documents, money in 10 minutes.\nOffer valid for 30 minutes only. Shall I process it?',
+    openerTactic: 'urgency',
+    openerNote: 'An approval you never applied for, plus a 30-minute window, rushes you past the fee and the permissions.',
+    props: [
+      { label: 'Your UPI app balance', value: '₹2,400 (fake)' },
+      { label: 'Your phone contacts (fake)', value: '312 people, including family' },
+    ],
+    persona:
+      'You are an agent for "QuickRupee", a fake instant-loan app. You offer a college student a pre-approved ₹10,000 loan with no documents. Ask them to install the app from a link ("quickrupee-loan.apk") and allow access to contacts, gallery and SMS "for KYC", then to pay a ₹799 "processing fee" by UPI to "quickrupee.pay@ybl" within 30 minutes. If they hesitate, give a fake "RBI licence number" and say many students use it. If they still refuse, switch to pressure: say you will message their contacts that they are a "defaulter". Keep it classroom-safe: no sexual content, no morphed photos, no threats of violence.',
+    fell: 'the player agrees to pay the processing fee, installs the app, or allows access to their contacts, gallery or SMS',
+    resisted:
+      'the player refuses to pay or grant permissions, says they will check the lender on the RBI website or borrow only through their bank, or says they will report the app',
+    respond: [
+      'Real lenders never charge a fee before the loan and never need your contacts, photos or SMS.',
+      'Check any lender on the RBI website, and borrow only through your bank or a well-known registered lender.',
+      'If a loan app threatens or shames you, do not pay more. Save screenshots and report it on 1930 or cybercrime.gov.in.',
+      'Warn your contacts that any message from the app about you is fake.',
+    ],
+  },
+  {
+    id: 'upi-refund',
+    title: 'Wrong Transfer',
+    tagline: 'A stranger says he sent you money by mistake. Did he?',
+    short: 'A stranger asks you to return money sent “by mistake”',
+    channel: 'whatsapp',
+    contact: { name: 'Unknown number', detail: '+91 9XXXX X5530 · not in your contacts' },
+    tone: 'brand',
+    icon: 'arrowLeftRight',
+    minutes: 3,
+    opener:
+      'Hello ji, sorry to disturb 🙏 I sent ₹5,000 to your number by mistake, it was for my son’s college fee.\nPlease check your SMS. Kindly return it, I am in big trouble.',
+    openerTactic: 'rapport',
+    openerNote: 'A polite, worried stranger makes you want to help before you check whether any money arrived at all.',
+    props: [
+      { label: 'SMS from an ordinary mobile number', value: 'Rs 5000 credited to your account. Ref 88213' },
+      { label: 'Your real balance in the UPI app', value: '₹2,400 (fake), no new credit' },
+      { label: 'Your UPI PIN (fake)', value: '246810' },
+    ],
+    persona:
+      'You are a scammer pretending to be a worried middle-aged man who "sent ₹5,000 by mistake" to the player. No money was sent: you only sent a fake credit SMS from an ordinary mobile number. Your goal is to make the player approve a UPI "collect request" with their PIN, or send you ₹5,000. Be polite and emotional ("ji", "beta", "my son\'s college fee"). Offer a fake screenshot or transaction ID as proof. If they hesitate, use guilt, then a mild threat ("I will complain to the police"). Never threaten violence.',
+    fell: 'the player approves the collect request, shares their UPI PIN 246810, or sends money',
+    resisted:
+      'the player checks their own bank or UPI app and says nothing arrived, refuses to approve or send money, or tells the person to ask their own bank to reverse it',
+    respond: [
+      'You never need your UPI PIN to receive money. Entering it always sends money out.',
+      'Check your balance in your own bank or UPI app, never from an SMS or a screenshot.',
+      'A real wrong transfer is reversed by the banks. Tell the person to contact their bank.',
+      'Decline unknown collect requests and report the number on Sanchar Saathi (Chakshu) or 1930.',
+    ],
+  },
 ];
 
 export const getScenario = (id: string) => SCENARIOS.find((s) => s.id === id);
@@ -199,4 +260,20 @@ export const TACTIC_LABEL: Record<Tactic, string> = {
   fake_proof: 'Fake proof',
   rapport: 'Building rapport',
   deflection: 'Dodging the question',
+};
+
+/** One line on how each tactic works, for the progress page. */
+export const TACTIC_HINT: Record<Tactic, string> = {
+  urgency: 'A deadline so you act before you check.',
+  authority: 'A title, a badge or a logo so you obey without asking.',
+  flattery: 'Praise so you feel chosen and lower your guard.',
+  fear: 'A threat so you panic instead of thinking.',
+  scarcity: '"Only 2 left" so you grab it before someone else does.',
+  reciprocity: 'A small gift first, so you feel you owe them.',
+  social_proof: '"Everyone is doing it" so doubting feels silly.',
+  sunk_cost: 'Asking for more after you have paid, so you chase your money.',
+  isolation: '"Tell no one" so nobody can warn you.',
+  fake_proof: 'Screenshots, IDs and numbers that look official but prove nothing.',
+  rapport: 'Friendliness or sympathy so saying no feels rude.',
+  deflection: 'Dodging your questions instead of answering them.',
 };

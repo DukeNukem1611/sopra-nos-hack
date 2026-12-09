@@ -1,4 +1,4 @@
-import type { Lang } from './settings';
+import { langInfo, type Lang } from './langs';
 
 const supported = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
@@ -6,7 +6,7 @@ const supported = () => typeof window !== 'undefined' && 'speechSynthesis' in wi
 export function speak(text: string, lang: Lang) {
   if (!supported() || !text.trim()) return;
   const u = new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ''));
-  u.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+  u.lang = langInfo(lang).bcp;
   const voice = window.speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(u.lang.toLowerCase().slice(0, 2)));
   if (voice) u.voice = voice;
   u.rate = 0.95;

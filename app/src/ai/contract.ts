@@ -1,7 +1,8 @@
 // Request/response shapes shared by the browser and the /api functions.
 import type { Tactic } from '../spar/scenarios';
 
-export type Lang = 'en' | 'hi';
+export type { Lang } from '../i18n/langs';
+import type { Lang } from '../i18n/langs';
 
 export interface SparTurn {
   role: 'scammer' | 'player';

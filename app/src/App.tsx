@@ -5,6 +5,7 @@ import { stopSpeaking } from './i18n/speech';
 import { ArcadePage } from './pages/ArcadePage';
 import { DecodePage } from './pages/DecodePage';
 import { Landing } from './pages/Landing';
+import { ProgressPage } from './pages/ProgressPage';
 import { Library, LibraryArticle } from './pages/Library';
 import { SelfCheck } from './pages/SelfCheck';
 import { SparPage } from './pages/SparPage';
@@ -25,6 +26,7 @@ export default function App() {
       <Route path="/decode" element={<DecodePage />} />
       <Route path="/arcade/:gameId" element={<ArcadePage />} />
       <Route path="/check" element={<SelfCheck />} />
+      <Route path="/progress" element={<ProgressPage />} />
       <Route path="/library" element={<Library />} />
       <Route path="/library/:slug" element={<LibraryArticle />} />
       <Route path="*" element={<Navigate to="/" replace />} />

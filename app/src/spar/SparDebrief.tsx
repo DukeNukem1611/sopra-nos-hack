@@ -1,5 +1,5 @@
 import { ArrowRight, CircleCheck, CircleX, Footprints, Home, RotateCcw, RotateCw, ScanSearch, Siren } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../ai/client';
 import type { Debrief, SparEnding, SparTurn } from '../ai/contract';
@@ -8,6 +8,7 @@ import { ShareBar } from '../arcade/ShareBar';
 import { ScoreRing } from '../components/ScoreRing';
 import { useSettings } from '../i18n/settings';
 import { useReadAloud, useT } from '../i18n/t';
+import { useProgress } from '../progress/store';
 import { SCENARIOS, TACTIC_LABEL, type SparScenario } from './scenarios';
 
 interface Props {
@@ -25,6 +26,7 @@ export function SparDebrief({ scenario, turns, ending, onReplay, onScore }: Prop
   const [debrief, setDebrief] = useState<Debrief | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const recorded = useRef(false);
   const next = SCENARIOS[(SCENARIOS.indexOf(scenario) + 1) % SCENARIOS.length];
 
   useEffect(() => {
@@ -35,6 +37,11 @@ export function SparDebrief({ scenario, turns, ending, onReplay, onScore }: Prop
       .then((d) => {
         setDebrief(d);
         onScore(d.score);
+        // Count the chat once, even if the debrief is fetched again (e.g. after a language switch).
+        if (!recorded.current) {
+          recorded.current = true;
+          useProgress.getState().recordSpar(scenario.id, ending, d);
+        }
       })
       .catch((e: Error) => {
         if (e.name !== 'AbortError') setError(e.message);

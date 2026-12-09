@@ -9,6 +9,8 @@ import { useSettings } from '../i18n/settings';
 import { useReadAloud, useT } from '../i18n/t';
 import { redact, type Redaction } from '../lib/redact';
 import { segment } from '../ui/segment';
+import { ReportHelper } from '../decode/ReportHelper';
+import { useProgress } from '../progress/store';
 
 const CHANNELS: { id: DecodeChannel; label: string }[] = [
   { id: 'sms', label: 'SMS' },
@@ -57,7 +59,10 @@ export function DecodePage() {
     // The request runs while the player makes their own call, so the wait doubles as practice.
     api
       .decode({ text: sent.text, channel, lang }, abort.current.signal)
-      .then(setResult)
+      .then((r) => {
+        setResult(r);
+        useProgress.getState().recordDecode();
+      })
       .catch((err: Error) => {
         if (err.name !== 'AbortError') setError(err.message);
       });
@@ -157,7 +162,7 @@ export function DecodePage() {
                 <div className="skeleton skeleton--short" />
               </div>
             ) : (
-              <DecodeView text={phase.sent.text} result={result} guess={guess} />
+              <DecodeView text={phase.sent.text} result={result} guess={guess} channel={channel} />
             )}
 
             {(result || error || guess !== null) && (
@@ -201,7 +206,7 @@ function GuessStep({ text, onGuess }: { text: string; onGuess: (g: Verdict | 'sk
   );
 }
 
-function DecodeView({ text, result, guess }: { text: string; result: WithMode<DecodeResult>; guess: Verdict | 'skip' }) {
+function DecodeView({ text, result, guess, channel }: { text: string; result: WithMode<DecodeResult>; guess: Verdict | 'skip'; channel: DecodeChannel }) {
   const t = useT();
   const [open, setOpen] = useState<number | null>(null);
   const v = VERDICT[result.verdict];
@@ -287,6 +292,8 @@ function DecodeView({ text, result, guess }: { text: string; result: WithMode<De
           ))}
         </ol>
       </section>
+
+      {(result.verdict === 'scam' || result.verdict === 'suspicious') && <ReportHelper text={text} channel={channel} result={result} />}
 
       <p className="hint">{t('This check can be wrong. When in doubt, contact the organisation through its official app or website.')}</p>
     </div>

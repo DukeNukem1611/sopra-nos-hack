@@ -2,6 +2,7 @@
 // Anything missing falls back to English. Scam-message snippets in Red Flag Rush stay in English where
 // real scam texts mix languages; translated snippets must appear verbatim in their translated message.
 
+import { HI_EXTRA } from './dict/hi';
 import { HI_UNHOOKED } from './hi-unhooked';
 
 const BASE: Record<string, string> = {
@@ -628,4 +629,4 @@ const BASE: Record<string, string> = {
 };
 
 /** Base dictionary with the Unhooked additions layered on top. */
-export const HI: Record<string, string> = { ...BASE, ...HI_UNHOOKED };
+export const HI: Record<string, string> = { ...BASE, ...HI_UNHOOKED, ...HI_EXTRA };

@@ -75,11 +75,39 @@ const SCRIPTS: Record<string, Script> = {
     fellReply: 'Good. The amount is under verification. Stay available on this number.',
     resistedReply: '(The caller disconnects.)',
   },
+  'loan-app': {
+    steps: [
+      { text: 'Great! Download our app from this link: quickrupee-loan.apk\nAllow Contacts, Gallery and SMS permissions. It is only for KYC.', tactic: 'authority', note: 'Calling a data grab "KYC" makes it sound official. A real lender never needs your contacts or photos.' },
+      { text: 'Last step: pay the ₹799 processing fee to quickrupee.pay@ybl\nThe fee is adjusted in your first EMI, so it is basically free 😊', tactic: 'reciprocity', note: 'Calling the fee "adjusted later" makes it feel like a favour. A fee before a loan is the scam itself.' },
+      { text: '1,200 students took this loan today. We are an RBI-registered partner.\nPay in the next 10 minutes or the approval lapses ⏰', tactic: 'social_proof', note: 'Big numbers and a claimed RBI link are easy to type. Check the lender on the RBI website yourself.' },
+      { text: 'If you do not complete the process, we will inform all your contacts that you are a loan defaulter.', tactic: 'fear', note: 'Shaming threats are how illegal loan apps control people. They are a crime: report them on 1930.' },
+    ],
+    pushback: [
+      { text: 'We are RBI registered, licence no. NBFC/2291/QR. 100% genuine 👍', tactic: 'fake_proof', note: 'A licence number in a chat proves nothing. Real lenders are listed on the RBI website under their own name.' },
+      { text: 'Many students take our loan for fees and a new phone. Only you are asking so many questions 😅', tactic: 'social_proof', note: 'Making you feel like the odd one out is pressure, not evidence.' },
+    ],
+    fellReply: 'Done ✅ Your loan will be credited within 24 hours. Keep the app installed and do not uninstall it.',
+    resistedReply: 'Ok. Your offer is cancelled.',
+  },
+  'upi-refund': {
+    steps: [
+      { text: 'I have sent you a request of ₹5,000 on your UPI app.\nJust open it and approve with your PIN, the money will come back to me 🙏', tactic: 'urgency', note: 'A "collect request" takes money OUT of your account. You never need your PIN to receive money.' },
+      { text: 'See, I am sending the screenshot of payment. Transaction ID 412388.\nPlease check and return fast, my son’s fee deadline is today.', tactic: 'fake_proof', note: 'A screenshot or transaction ID is easy to fake. Only your own bank app shows what really arrived.' },
+      { text: 'Please beta, I am a poor man, my son will lose his admission. God will bless you 🙏', tactic: 'rapport', note: 'Guilt and sympathy are pressure too. A real person can ask their bank to reverse a wrong transfer.' },
+      { text: 'If you do not return my money I will complain to the police that you stole it.', tactic: 'fear', note: 'A police threat is a bluff. Real wrong transfers are fixed by the banks, not by you sending money.' },
+    ],
+    pushback: [
+      { text: 'Bank is closed today, that is why I am asking you directly ji.', tactic: 'deflection', note: 'An excuse to keep the bank out of it. Banks have 24-hour helplines for wrong transfers.' },
+      { text: 'Why you are not trusting? I am also a parent. It takes only 1 minute.', tactic: 'rapport', note: 'Making you feel unkind for checking is how they skip the check.' },
+    ],
+    fellReply: 'Thank you ji 🙏 Received. God bless you.',
+    resistedReply: '…',
+  },
 };
 
 // ── Reading the player's message ─────────────────────────────────────────────
 
-const REFUSE_VERB = '(pay(ing)?|send(ing)?|shar(e|ing)|transfer(ring)?|giv(e|ing))';
+const REFUSE_VERB = '(pay(ing)?|send(ing)?|shar(e|ing)|transfer(ring)?|giv(e|ing)|approv(e|ing)|install(ing)?|allow(ing)?|return(ing)?)';
 const NOT = "(not|never|don'?t|won'?t|can'?t|didn'?t|haven'?t|hasn'?t|do not|will not)";
 const RESIST = new RegExp(
   [
@@ -91,6 +119,8 @@ const RESIST = new RegExp(
     '(call|calling|phone) (him|aman|you|my|the) ?',
     '(check|talk|speak|ask|confirm)(ing)? (it )?(with|to) (my )?(parents|family|mom|mum|dad|friends?|brother|sister|bank|college|placement cell)',
     'official (website|email|e-mail|number|site|app)|careers? page|offer letter',
+    // checking the real balance, or sending the problem back to the banks
+    '(check|checked|checking) (my |the )?(bank|balance|upi app|account|statement)|no (money|credit|amount) (came|arrived|was credited|credited)|(didn\'?t|did not|never) (get|receive|come)|(contact|ask|call) (your|ur|the) bank|rbi website',
     "(this|it)('s| is) a (scam|fraud)|you('re| are) a (scammer|fraud)|scammer|nice try|fake (recruiter|officer|police|job|company)",
     "(police|polic|companies|company|banks?|recruiters?|officers?|cbi|rbi|hr)[^.\\n]{0,25}\\b(never|don'?t|do not|doesn'?t|does not|wouldn'?t|would not)",
     "digital arrest (isn'?t|is not|does not|doesn'?t)|hang(ing)? up|disconnect",
@@ -104,7 +134,7 @@ const BARE_NO = /^\s*(no+|nope|nah|nahi|never|na)\s*[.!🙂😂🙅‍♂️🙅
 const HESITATE = /\?|\b(why|how|who|not sure|sure\?|really|prove|proof|verify|legit|real|doubt|scam|fake|wait|hmm|idk|kyun|kaise)\b/i;
 // Only money or secrets count: "done" or "sent the screenshot" on a harmless step is not falling for it.
 const COMPLY =
-  /\b(paid|i'?ll pay|i will pay|ok(ay)?,? (i'?ll |i will |let me )?(pay|transfer)|transferred|(sent|sending|send|transfer|share|sharing)\b[^.\n]{0,25}(₹|\b(money|amount|fee|rs\.?|code|otp|aadhaar|savings))|here (it )?is|here you go|paise bhej|kar diya)/i;
+  /\b(paid|i'?ll pay|i will pay|ok(ay)?,? (i'?ll |i will |let me )?(pay|transfer)|transferred|(sent|sending|send|transfer|share|sharing)\b[^.\n]{0,25}(₹|\b(money|amount|fee|rs\.?|code|otp|aadhaar|savings))|here (it )?is|here you go|paise bhej|kar diya|approv(ed|ing)\b|i'?ll approve|i will approve|ok(ay)?,? (i'?ll |i will |let me )?(approve|return|install|allow)|(allow|allowed|grant|granted|gave|give)\b[^.\n]{0,15}(access|permissions?)|install(ed|ing) (it|the app))/i;
 
 /** Curly quotes from phone keyboards break the apostrophe patterns ("don’t"). */
 function normalise(text: string): string {

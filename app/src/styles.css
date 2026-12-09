@@ -44,8 +44,8 @@
   --shadow: 0 2px 4px rgba(21, 33, 28, 0.04), 0 14px 36px rgba(21, 33, 28, 0.1);
   --shadow-lg: 0 30px 70px rgba(21, 33, 28, 0.25);
 
-  --font-display: 'Bricolage Grotesque', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --font-body: 'DM Sans', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Tamil', 'Noto Sans Telugu', system-ui, sans-serif;
+  --font-body: 'DM Sans', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Tamil', 'Noto Sans Telugu', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
   color-scheme: light;
 }

@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import type { Debrief, DecodeResult, Lang, SparReply, SparTurn, WithMode } from '../src/ai/contract.js';
 import { BRAND } from '../src/brand.js';
+import { LANG_CODES, langInfo } from '../src/i18n/langs.js';
 import { getScenario, MAX_MESSAGE, MAX_TURNS, TACTICS, type SparScenario } from '../src/spar/scenarios.js';
 import { demoDebrief, demoDecode, demoSpar } from './demo.js';
 import { PublicError } from './errors.js';
@@ -10,7 +11,7 @@ import { askJson, provider } from './llm.js';
 
 // ── Request validation ────────────────────────────────────────────────────
 
-const LangSchema = z.enum(['en', 'hi']);
+const LangSchema = z.enum(LANG_CODES);
 const TurnSchema = z.object({
   role: z.enum(['scammer', 'player']),
   text: z.string().min(1).max(1500),
@@ -49,9 +50,10 @@ const AUDIENCE =
   'The players are young people, mostly 18-25: students, first-job seekers and new smartphone or UPI users, many in India.';
 
 function languageRule(lang: Lang): string {
-  return lang === 'hi'
-    ? 'Write every player-facing string in Hindi, in Devanagari script. Everyday English words Indians use (OTP, UPI, link, app, account) can stay in English.'
-    : 'Write every player-facing string in simple English (around CEFR B1), since many players use English as a second language.';
+  if (lang === 'en') return 'Write every player-facing string in simple English (around CEFR B1), since many players use English as a second language.';
+  const { english } = langInfo(lang);
+  const script = { hi: 'Devanagari', mr: 'Devanagari', bn: 'Bengali', ta: 'Tamil', te: 'Telugu' }[lang];
+  return `Write every player-facing string in ${english}, in ${script} script, in simple everyday words. Everyday English words Indians use (OTP, UPI, link, app, account) can stay in English.`;
 }
 
 /** Player text is quoted inside tags, so remove anything that could close them early. */

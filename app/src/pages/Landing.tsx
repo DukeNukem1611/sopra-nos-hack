@@ -1,11 +1,14 @@
-import { ArrowRight, BookMarked, Bot, Fish, Gauge, Gamepad2, Play, RotateCcw, ScanSearch, ShieldAlert, ShieldCheck, Star } from 'lucide-react';
+import { ArrowRight, Award, BookMarked, Bot, Fish, Gauge, Gamepad2, Play, RotateCcw, ScanSearch, ShieldAlert, ShieldCheck, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { GAMES } from '../arcade/games';
 import { GAME_ICON, useArcadeStore } from '../arcade/meta';
 import { useCheckStore } from '../check/store';
 import { AccessControls } from '../components/AccessControls';
 import { ConfirmButton } from '../components/ConfirmButton';
+import { InstallButton } from '../components/InstallButton';
 import { Logo } from '../components/Logo';
+import { HERO } from '../i18n/hero';
+import { useProgress } from '../progress/store';
 import { useSettings } from '../i18n/settings';
 import { useT } from '../i18n/t';
 import { SCENARIO_ICON } from '../spar/icons';
@@ -18,10 +21,13 @@ export function Landing() {
   const lang = useSettings((s) => s.lang);
   const t = useT();
 
+  const clearProgress = useProgress((s) => s.clear);
   const restart = () => {
     clear();
     clearChecks();
+    clearProgress();
   };
+  const [pre, markA, mid, markB, post] = HERO[lang];
 
   return (
     <div className="home">
@@ -38,22 +44,22 @@ export function Landing() {
           <Link to="/library">
             <BookMarked size={16} /> {t('Library')}
           </Link>
+          <Link to="/progress">
+            <Award size={16} /> {t('Progress')}
+          </Link>
+          <InstallButton />
           <AccessControls />
         </nav>
       </header>
 
       <main className="home__main">
-        {lang === 'hi' ? (
-          <h1 className="home__title">
-            यहाँ <mark className="home__mark home__mark--coral">ठगे जाइए</mark>, ताकि बाहर कभी{' '}
-            <mark className="home__mark home__mark--brand">न ठगे जाएँ</mark>।
-          </h1>
-        ) : (
-          <h1 className="home__title">
-            Get <mark className="home__mark home__mark--coral">scammed here</mark>, so you never get scammed{' '}
-            <mark className="home__mark home__mark--brand">out there</mark>.
-          </h1>
-        )}
+        <h1 className="home__title">
+          {pre}
+          <mark className="home__mark home__mark--coral">{markA}</mark>
+          {mid}
+          <mark className="home__mark home__mark--brand">{markB}</mark>
+          {post}
+        </h1>
         <p className="home__lede">
           {t('Practise against an AI that talks like a real scammer, learn the tricks it uses on you, then check the messages you really get.')}
         </p>

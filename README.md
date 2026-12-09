@@ -11,13 +11,20 @@ they really receive.
 
 | Area | Route | What it does |
 |---|---|---|
-| **Spar** | `/spar/:id` | Free-text chat against a scammer that adapts to your replies. Coach mode labels each tactic live; a debrief scores you and quotes your key moments. 4 scenarios: fake internship, task job, "friend" asking for a code, digital arrest. |
-| **Decode** | `/decode` | Paste a real message. Personal details are redacted on the device, you make your own call first, then every warning sign is highlighted and explained. |
+| **Spar** | `/spar/:id` | Free-text chat against a scammer that adapts to your replies. Coach mode labels each tactic live; a debrief scores you and quotes your key moments. 6 scenarios: fake internship, task job, "friend" asking for a code, digital arrest, instant-loan app, "wrong transfer" UPI refund. |
+| **Decode** | `/decode` | Paste a real message. Personal details are redacted on the device, you make your own call first, then every warning sign is highlighted and explained. For a scam, a ready-to-paste complaint for cybercrime.gov.in plus links to Chakshu and 1930. |
+| Progress | `/progress` | Badges, the 12 manipulation tactics you have faced, best scores, self-check change. Stored only on the device. |
 | Games | `/arcade/:id` | Four scripted two-minute scam games (engine reused from FinSim, content rewritten for young people). |
 | Self-check | `/check` | Before/after test (two parallel sets of 3 scams + 3 safe) to measure learning. |
 | Library | `/library` | Short articles: job and internship scams, task scams, digital arrest, deepfakes, OTPs, KYC, reporting fraud. |
 
-English and Hindi (every screen), read-aloud, large text. No accounts; nothing is stored on a server.
+Six languages on every screen: English, Hindi, Bengali, Marathi, Tamil and Telugu (each extra
+language loads only when chosen). Read-aloud, large text. Installable as an app and works offline
+after the first visit. No accounts; nothing is stored on a server.
+
+The Bengali, Marathi, Tamil and Telugu translations are machine-assisted and should be reviewed by
+native speakers before wide release. Dictionaries live in `app/src/i18n/dict/`, keyed by the English
+text.
 
 ## AI provider
 
@@ -48,7 +55,7 @@ Optional: copy `app/.env.example` to `app/.env.local` to change `AI_PROVIDER`.
 
 ```bash
 cd app
-npm test           # demo-mode logic, decoder corpus, redaction and scoring (144 checks)
+npm test           # demo-mode logic, decoder corpus, redaction and scoring (175 checks)
 npm run typecheck
 ```
 
@@ -57,8 +64,8 @@ The decoder test corpus has 20 scam and 12 genuine messages. On a separate set o
 scams and raised no false alarms. Demo mode is a fallback; the AI provider is what makes the
 decoder and the scammer genuinely adaptive.
 
-During development, `__missingHindi` in the browser console lists any text shown in Hindi mode that
-has no translation yet.
+During development, `__missingStrings` in the browser console lists, per language, any text shown
+without a translation.
 
 ## Layout
 

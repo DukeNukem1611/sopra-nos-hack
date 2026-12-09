@@ -35,6 +35,8 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promi
 // The GitHub Pages build has no server, so it runs demo mode in the browser.
 const STATIC = import.meta.env.MODE === 'pages';
 const local = () => import('./local').then((m) => m.localApi);
+// Load it early so the offline cache holds it before anyone goes offline mid-chat.
+if (STATIC && typeof window !== 'undefined') setTimeout(() => void local(), 3000);
 
 export const api = {
   spar: (req: SparRequest, signal?: AbortSignal) =>

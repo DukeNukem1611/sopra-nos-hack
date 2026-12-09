@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-export type Lang = 'en' | 'hi';
+import { langInfo, type Lang } from './langs';
+
+export type { Lang };
 
 interface Settings {
   lang: Lang;
@@ -30,6 +32,6 @@ export const useSettings = create<Settings>()(
 /** Mirrors the settings onto <html> so CSS and screen readers can follow them. */
 export function applySettings({ lang, largeText }: Pick<Settings, 'lang' | 'largeText'>) {
   const root = document.documentElement;
-  root.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+  root.lang = langInfo(lang).bcp;
   root.dataset.size = largeText ? 'large' : 'normal';
 }

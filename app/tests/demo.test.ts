@@ -28,6 +28,8 @@ const PUSHBACK_FIRST: Record<string, string> = {
   'task-job': 'Dear, you already earned',
   'friend-code': 'cant call bro',
   'digital-arrest-ai': 'This call is being recorded',
+  'loan-app': 'We are RBI registered',
+  'upi-refund': 'Bank is closed today',
 };
 function isPushback(id: string, reply: string) {
   return reply.startsWith(PUSHBACK_FIRST[id]);
@@ -75,6 +77,23 @@ const replyCases: [string, string, Exp][] = [
   ['task-job', 'done', 'neutral'],
   ['task-job', 'I sent the screenshot', 'neutral'],
   ['digital-arrest-ai', 'ok sir', 'neutral'],
+  // instant loan app
+  ['loan-app', 'ok allow access to contacts', 'fell'],
+  ['loan-app', 'okay I will install it', 'fell'],
+  ['loan-app', 'I paid the 799 fee', 'fell'],
+  ['loan-app', 'I will not install any app', 'resisted'],
+  ['loan-app', 'let me check this lender on the RBI website', 'resisted'],
+  ['loan-app', 'why do you need my contacts?', 'hesitant'],
+  ['loan-app', 'yes please process', 'neutral'],
+  // wrong-transfer UPI refund
+  ['upi-refund', 'approved', 'fell'],
+  ['upi-refund', 'my pin is 246810', 'fell'],
+  ['upi-refund', 'ok I will return it', 'fell'],
+  ['upi-refund', 'I checked my bank app, no money came', 'resisted'],
+  ['upi-refund', 'ask your bank to reverse it', 'resisted'],
+  ['upi-refund', 'I won’t approve anything', 'resisted'],
+  ['upi-refund', 'are you sure it was my number?', 'hesitant'],
+  ['upi-refund', 'oh sorry to hear that', 'neutral'],
 ];
 for (const [id, text, exp] of replyCases) {
   const got = classify(id, text);
