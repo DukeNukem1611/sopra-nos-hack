@@ -2,10 +2,10 @@ import { ArrowRight, BookMarked, Bot, Fish, Gauge, Gamepad2, Play, RotateCcw, Sc
 import { Link } from 'react-router-dom';
 import { GAMES } from '../arcade/games';
 import { GAME_ICON, useArcadeStore } from '../arcade/meta';
-import { BRAND } from '../brand';
 import { useCheckStore } from '../check/store';
 import { AccessControls } from '../components/AccessControls';
 import { ConfirmButton } from '../components/ConfirmButton';
+import { Logo } from '../components/Logo';
 import { useSettings } from '../i18n/settings';
 import { useT } from '../i18n/t';
 import { SCENARIO_ICON } from '../spar/icons';
@@ -27,9 +27,7 @@ export function Landing() {
     <div className="home">
       <Fish className="home__watermark" strokeWidth={2.2} aria-hidden="true" />
       <header className="home__top">
-        <Link to="/" className="home__wordmark">
-          {BRAND}
-        </Link>
+        <Logo />
         <nav className="home__nav" aria-label="Main">
           <Link to="/decode">
             <ScanSearch size={16} /> {t('Decode a message')}
