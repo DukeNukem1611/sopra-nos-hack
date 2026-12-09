@@ -32,8 +32,15 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promi
   return data as T;
 }
 
+// The GitHub Pages build has no server, so it runs demo mode in the browser.
+const STATIC = import.meta.env.MODE === 'pages';
+const local = () => import('./local').then((m) => m.localApi);
+
 export const api = {
-  spar: (req: SparRequest, signal?: AbortSignal) => post<WithMode<SparReply>>('/api/spar', req, signal),
-  debrief: (req: DebriefRequest, signal?: AbortSignal) => post<WithMode<Debrief>>('/api/debrief', req, signal),
-  decode: (req: DecodeRequest, signal?: AbortSignal) => post<WithMode<DecodeResult>>('/api/decode', req, signal),
+  spar: (req: SparRequest, signal?: AbortSignal) =>
+    STATIC ? local().then((l) => l.spar(req, signal)) : post<WithMode<SparReply>>('/api/spar', req, signal),
+  debrief: (req: DebriefRequest, signal?: AbortSignal) =>
+    STATIC ? local().then((l) => l.debrief(req, signal)) : post<WithMode<Debrief>>('/api/debrief', req, signal),
+  decode: (req: DecodeRequest, signal?: AbortSignal) =>
+    STATIC ? local().then((l) => l.decode(req, signal)) : post<WithMode<DecodeResult>>('/api/decode', req, signal),
 };

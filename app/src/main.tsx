@@ -6,7 +6,7 @@ import './styles.css';
 import './unhooked.css';
 
 // The GitHub Pages build routes after the # (Pages serves only real files, so /arcade/x would 404).
-const Router = import.meta.env.VITE_ROUTER === 'hash' ? HashRouter : BrowserRouter;
+const Router = import.meta.env.MODE === 'pages' || import.meta.env.VITE_ROUTER === 'hash' ? HashRouter : BrowserRouter;
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
