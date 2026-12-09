@@ -497,4 +497,9 @@ export const MR: Record<string, string> = {
   "Sharper than before": "आधीपेक्षा तीक्ष्ण",
   "Score higher in the after-check than the before-check.": "आफ्टर-चेकमध्ये आधीच्या चेकपेक्षा जास्त स्कोअर करा.",
   "Self-check": "सेल्फ-चेक",
+  "Scam-proof": "स्कॅम-प्रूफ",
+  "Golden-hour hero": "सोनेरी तासाचे हिरो",
+  "+91 7XXXX X4821 · not in your contacts": "+91 7XXXX X4821 · तुमच्या कॉन्टॅक्टमध्ये नाही",
+  "+91 8XXXX X2207 · not in your contacts": "+91 8XXXX X2207 · तुमच्या कॉन्टॅक्टमध्ये नाही",
+  "+91 9XXXX X5530 · not in your contacts": "+91 9XXXX X5530 · तुमच्या कॉन्टॅक्टमध्ये नाही",
 };

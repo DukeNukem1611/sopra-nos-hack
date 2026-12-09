@@ -76,4 +76,6 @@ export const HI_EXTRA: Record<string, string> = {
   "Play all four quick games.": "चारों छोटे गेम खेलें।",
   "Sharper than before": "पहले से ज़्यादा तेज़",
   "Score higher in the after-check than the before-check.": "आफ़्टर-चेक में बिफ़ोर-चेक से ज़्यादा स्कोर करें।",
+  "+91 8XXXX X2207 · not in your contacts": "+91 8XXXX X2207 · आपके कॉन्टैक्ट में नहीं",
+  "+91 9XXXX X5530 · not in your contacts": "+91 9XXXX X5530 · आपके कॉन्टैक्ट में नहीं",
 };

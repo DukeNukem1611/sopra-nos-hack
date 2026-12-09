@@ -497,4 +497,9 @@ export const BN: Record<string, string> = {
   "Sharper than before": "আগের চেয়ে তীক্ষ্ণ",
   "Score higher in the after-check than the before-check.": "আফটার-চেকে আগের চেকের চেয়ে বেশি স্কোর করুন।",
   "Self-check": "সেলফ-চেক",
+  "Scam-proof": "স্ক্যাম-প্রুফ",
+  "Golden-hour hero": "সোনালি ঘণ্টার নায়ক",
+  "+91 7XXXX X4821 · not in your contacts": "+91 7XXXX X4821 · আপনার কন্টাক্টে নেই",
+  "+91 8XXXX X2207 · not in your contacts": "+91 8XXXX X2207 · আপনার কন্টাক্টে নেই",
+  "+91 9XXXX X5530 · not in your contacts": "+91 9XXXX X5530 · আপনার কন্টাক্টে নেই",
 };

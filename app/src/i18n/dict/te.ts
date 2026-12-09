@@ -497,4 +497,9 @@ export const TE: Record<string, string> = {
   "Sharper than before": "మునుపటి కంటే పదును",
   "Score higher in the after-check than the before-check.": "ఆఫ్టర్-చెక్‌లో ముందటి పరీక్ష కంటే ఎక్కువ స్కోర్ చేయండి.",
   "Self-check": "స్వీయ-పరీక్ష",
+  "Scam-proof": "మోసం-నిరోధకులు",
+  "Golden-hour hero": "బంగారు గంట హీరో",
+  "+91 7XXXX X4821 · not in your contacts": "+91 7XXXX X4821 · మీ కాంటాక్ట్‌లలో లేదు",
+  "+91 8XXXX X2207 · not in your contacts": "+91 8XXXX X2207 · మీ కాంటాక్ట్‌లలో లేదు",
+  "+91 9XXXX X5530 · not in your contacts": "+91 9XXXX X5530 · మీ కాంటాక్ట్‌లలో లేదు",
 };

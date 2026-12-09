@@ -497,4 +497,9 @@ export const TA: Record<string, string> = {
   "Sharper than before": "முன்பைவிடக் கூர்மை",
   "Score higher in the after-check than the before-check.": "ஆஃப்டர்-செக்கில் முந்தைய சோதனையைவிட அதிக மதிப்பெண் பெறுங்கள்.",
   "Self-check": "சுய-சோதனை",
+  "Scam-proof": "மோசடி-எதிர்ப்பு",
+  "Golden-hour hero": "பொன்னான மணி நேர நாயகன்",
+  "+91 7XXXX X4821 · not in your contacts": "+91 7XXXX X4821 · உங்கள் தொடர்புகளில் இல்லை",
+  "+91 8XXXX X2207 · not in your contacts": "+91 8XXXX X2207 · உங்கள் தொடர்புகளில் இல்லை",
+  "+91 9XXXX X5530 · not in your contacts": "+91 9XXXX X5530 · உங்கள் தொடர்புகளில் இல்லை",
 };
