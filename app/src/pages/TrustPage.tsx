@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AccessControls } from '../components/AccessControls';
 import { Logo } from '../components/Logo';
-import { useT } from '../i18n/t';
+import { useReadAloud, useT } from '../i18n/t';
 import { useProgress } from '../progress/store';
 import { scoreCard, TOTAL_CLAIMS, TRUST_CARDS, type ClaimStatus } from '../trust/cards';
 
@@ -29,6 +29,13 @@ export function TrustPage() {
 
   const card = TRUST_CARDS[index];
   const picked = picks[index];
+  useReadAloud(
+    !started
+      ? `${t('Can you trust what the bot says?')}. ${t('AI chatbots are useful, and they are also wrong in confident ways. Here are {n} answers. Every one sounds equally sure of itself. Tap the claims you would check before relying on them.', { n: TRUST_CARDS.length })}`
+      : done
+        ? null
+        : `${t('You asked:')} ${t(card.ask)} ${card.claims.map((c) => t(c.text.trim())).join(' ')}`,
+  );
 
   const toggle = (i: number) => {
     if (revealed) return;
@@ -109,7 +116,7 @@ export function TrustPage() {
             <div className="trust-chat">
               <p className="trust-q">
                 <span className="sr-only">{t('You asked:')} </span>
-                {card.ask}
+                {t(card.ask)}
               </p>
               <p className="trust-a" aria-label={t('The bot’s answer')}>
                 <Bot size={16} className="trust-a__icon" aria-hidden="true" />
@@ -125,7 +132,8 @@ export function TrustPage() {
                       aria-disabled={revealed}
                       onClick={() => toggle(i)}
                     >
-                      {c.text}
+                      {t(c.text.trim())}
+                      {c.text.slice(c.text.trimEnd().length)}
                     </button>
                   );
                 })}
@@ -180,7 +188,7 @@ export function TrustPage() {
                     {t(m.label)}
                     {note && <span className="trust-result__note"> · {note}</span>}
                   </strong>
-                  <blockquote className="flag-card__quote">“{claim.text.trim()}”</blockquote>
+                  <blockquote className="flag-card__quote">“{t(claim.text.trim())}”</blockquote>
                   <p>{t(claim.why)}</p>
                 </div>
               </li>
@@ -225,6 +233,7 @@ function Summary({ picks, onRestart }: { picks: Set<number>[]; onRestart: () => 
       : over > missed
         ? t('You flagged {n} claims that were fine. Doubting everything is as unhelpful as trusting everything: spend your checking where a mistake would cost you.', { n: over })
         : t('You caught {c} of {p} bad claims and left the good ones alone.', { c: caught, p: problems });
+  useReadAloud(`${verdict}. ${detail}`);
 
   return (
     <div className="game-end tone-violet">

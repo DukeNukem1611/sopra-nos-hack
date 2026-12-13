@@ -11,7 +11,8 @@ export interface Article {
 }
 
 export const ARTICLES: Article[] = Object.entries(files)
-  .map(([path, body]) => {
+  .map(([path, raw]) => {
+    const body = raw.replace(/\r\n/g, '\n').trim();
     const slug = path.split('/').pop()!.replace(/\.md$/, '');
     const heading = body.match(/^#\s+(.+)$/m);
     return { slug, title: heading ? heading[1].trim() : slug.replace(/-/g, ' '), body };

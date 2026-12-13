@@ -23,7 +23,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AccessControls } from '../components/AccessControls';
 import { Logo } from '../components/Logo';
-import { useT } from '../i18n/t';
+import { useReadAloud, useT } from '../i18n/t';
 import { useProgress } from '../progress/store';
 import {
   byId,
@@ -68,6 +68,17 @@ export function FeedPage() {
   const [shiftPick, setShiftPick] = useState<Set<Shift>>(new Set());
 
   const current = phase === 'scroll' ? pickNext(history) : null;
+  useReadAloud(
+    phase === 'intro'
+      ? `${t('What is your feed doing to you?')}. ${t('Scroll a simulated feed of {n} posts. React the way you normally would: like, share or keep scrolling. The feed is watching, and it changes after every reaction.', { n: FEED_LENGTH })}`
+      : current
+        ? `${t(current.author)}: ${t(current.text)}`
+        : phase === 'spot'
+          ? t('Which posts used a trick?')
+          : phase === 'shift'
+            ? t('Compare your first posts with your last. What happened to your feed?')
+            : null,
+  );
 
   const react = (reaction: Reaction) => {
     if (!current) return;
@@ -240,18 +251,18 @@ function PostCard({ post, compact = false }: { post: FeedPost; compact?: boolean
         </span>
         <span className="post__who">
           <strong>
-            {post.author} {post.verified && <BadgeCheck size={14} className="post__verified" aria-label={t('Verified account')} />}
+            {t(post.author)} {post.verified && <BadgeCheck size={14} className="post__verified" aria-label={t('Verified account')} />}
           </strong>
           <span>
             {post.handle} · {post.time}
           </span>
         </span>
       </header>
-      <p className="post__text">{post.text}</p>
+      <p className="post__text">{t(post.text)}</p>
       {post.media && MediaIcon && (
         <div className={`post__media post__media--${post.media.kind}`}>
           <MediaIcon size={compact ? 18 : 28} aria-hidden="true" />
-          <span>{post.media.caption}</span>
+          <span>{t(post.media.caption)}</span>
         </div>
       )}
       {post.comments && !compact && (
@@ -259,7 +270,7 @@ function PostCard({ post, compact = false }: { post: FeedPost; compact?: boolean
           {post.comments.map((c, i) => (
             <li key={i}>
               <span className="post__bot" aria-hidden="true" />
-              {c}
+              {t(c)}
             </li>
           ))}
         </ul>
@@ -305,6 +316,8 @@ function Report({
 
   const verdict =
     percent >= 85 ? t('Sharp eye') : spot.missed > spot.overFlagged ? t('Some tricks got through') : spot.overFlagged > spot.missed ? t('A little too suspicious') : t('Getting there');
+
+  useReadAloud(`${verdict}. ${t('You judged {c} of {n} posts correctly ({p}%).', { c: spot.correct, n: spot.total, p: percent })}`);
 
   const why =
     fedHeat > 0
@@ -415,7 +428,7 @@ function Report({
                     {note && <span className="trust-result__note"> · {note}</span>}
                   </strong>
                   <blockquote className="flag-card__quote">
-                    {p.author}: “{p.text}”
+                    {t(p.author)}: “{t(p.text)}”
                   </blockquote>
                   <p>{t(p.why)}</p>
                   {p.check && (

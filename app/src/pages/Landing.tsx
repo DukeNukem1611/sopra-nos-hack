@@ -10,7 +10,7 @@ import { Logo } from '../components/Logo';
 import { HERO } from '../i18n/hero';
 import { useProgress } from '../progress/store';
 import { useSettings } from '../i18n/settings';
-import { useT } from '../i18n/t';
+import { useReadAloud, useT } from '../i18n/t';
 import { SCENARIO_ICON } from '../spar/icons';
 import { SCENARIOS } from '../spar/scenarios';
 
@@ -28,6 +28,9 @@ export function Landing() {
     clearProgress();
   };
   const [pre, markA, mid, markB, post] = HERO[lang];
+  useReadAloud(
+    `${pre}${markA}${mid}${markB}${post} ${t('Scams want your money. Algorithms want your attention. Practise against both where it is safe to get it wrong, then check what really reaches you.')}`,
+  );
 
   return (
     <div className="home">
@@ -165,8 +168,10 @@ export function Landing() {
               <span className="feature-card__who">
                 <b>Justice4Fans</b> @justice4fans_ · 25m
               </span>
-              <span>EVERYONE is saying the umpire was paid off. Thousands agree. Just look at the comments 👇</span>
-              <span className="feature-card__replies">“Paid off 100%” · “paid off 100%!!” · “100% paid off”</span>
+              <span>{t('EVERYONE is saying the umpire was paid off. Thousands agree. Just look at the comments 👇')}</span>
+              <span className="feature-card__replies">
+                {['Paid off 100%', 'paid off 100%!!', '100% paid off'].map((c) => `“${t(c)}”`).join(' · ')}
+              </span>
               <span className="feature-card__ask">{t('Real outrage, or a fake crowd?')}</span>
             </span>
             <span className="feature-card__chips">

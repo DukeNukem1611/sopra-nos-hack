@@ -6,6 +6,7 @@ import type { DecodeChannel, DecodeResult, LinkResult, Verdict, WithMode } from 
 import { AccessControls } from '../components/AccessControls';
 import { Logo } from '../components/Logo';
 import { useSettings } from '../i18n/settings';
+import { tx } from '../i18n/dynamic';
 import { useReadAloud, useT } from '../i18n/t';
 import { analyzeUrl } from '../lib/linkcheck';
 import { redact, type Redaction } from '../lib/redact';
@@ -59,6 +60,13 @@ export function DecodePage() {
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => () => abort.current?.abort(), []);
+  useReadAloud(
+    phase.name !== 'form'
+      ? null
+      : mode === 'link'
+        ? `${t('Not sure about a link?')} ${t('Paste it here, without opening it. You make your own call first, then see what is off about the address and whether the message’s claims hold up.')}`
+        : `${t('Got a message that feels off?')} ${t('Paste it here. You make your own call first, then see every warning sign explained, so you can spot the next one yourself.')}`,
+  );
 
   const canSubmit = mode === 'link' ? url.trim().length >= 4 : text.trim().length >= 8;
 
@@ -312,7 +320,7 @@ function DecodeView({ text, result, guess, channel }: { text: string; result: An
   const [open, setOpen] = useState<number | null>(null);
   const v = VERDICT[result.verdict];
   const flags = result.flags.map((f, i) => ({ id: String(i), snippet: f.snippet }));
-  useReadAloud(`${result.headline}. ${result.summary}`);
+  useReadAloud(`${tx(t, result.headline)}. ${tx(t, result.summary)}`);
 
   const matched = guess !== 'skip' && (guess === result.verdict || (guess !== 'likely_safe' && result.verdict !== 'likely_safe' && result.verdict !== 'unclear'));
 
@@ -325,7 +333,7 @@ function DecodeView({ text, result, guess, channel }: { text: string; result: An
             {t(v.label)}
             {result.demo && <span className="demo-badge">{t('Demo mode: rule-based check, no AI')}</span>}
           </span>
-          <h2 className="display">{result.headline}</h2>
+          <h2 className="display">{tx(t, result.headline)}</h2>
         </div>
       </div>
 
@@ -337,7 +345,7 @@ function DecodeView({ text, result, guess, channel }: { text: string; result: An
         </p>
       )}
 
-      <p className="lead">{result.summary}</p>
+      <p className="lead">{tx(t, result.summary)}</p>
 
       {'page' in result && <PageNote result={result} />}
 
@@ -367,9 +375,9 @@ function DecodeView({ text, result, guess, channel }: { text: string; result: An
                   <Siren size={18} />
                 </span>
                 <div>
-                  <strong>{f.tactic}</strong>
+                  <strong>{tx(t, f.tactic)}</strong>
                   <blockquote className="flag-card__quote">“{f.snippet}”</blockquote>
-                  <p>{f.why}</p>
+                  <p>{tx(t, f.why)}</p>
                 </div>
               </li>
             ))}
@@ -380,7 +388,7 @@ function DecodeView({ text, result, guess, channel }: { text: string; result: An
       <p className="ask-yourself">
         <Lightbulb size={18} aria-hidden="true" />
         <span>
-          <strong>{t('Ask yourself next time')}</strong> {result.ask_yourself}
+          <strong>{t('Ask yourself next time')}</strong> {tx(t, result.ask_yourself)}
         </span>
       </p>
 
@@ -390,7 +398,7 @@ function DecodeView({ text, result, guess, channel }: { text: string; result: An
           {result.verify_steps.map((step, i) => (
             <li key={i}>
               <span className="steps__num">{i + 1}</span>
-              <span>{step}</span>
+              <span>{tx(t, step)}</span>
             </li>
           ))}
         </ol>

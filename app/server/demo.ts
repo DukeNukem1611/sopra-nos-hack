@@ -20,7 +20,7 @@ interface Script {
   resistedReply: string;
 }
 
-const SCRIPTS: Record<string, Script> = {
+export const SCRIPTS: Record<string, Script> = {
   'dream-internship': {
     steps: [
       { text: 'Great! Quick interview 😊 Which tools do you know: Excel, Python, SQL?\nDon’t worry, the selection is mostly profile-based.', tactic: 'rapport', note: 'A fake "interview" makes the offer feel like a real hiring process.' },
@@ -259,7 +259,7 @@ interface Rule {
   why: string;
 }
 
-const RULES: Rule[] = [
+export const RULES: Rule[] = [
   { pattern: /\b(share|send|tell|forward|give|enter|provide)\b[^.\n]{0,30}\b(otp|codes?|pin|password|cvv|mpin)\b/i, weight: 3, tactic: 'Asks for a secret', why: 'No real bank, company or friend needs your OTP, PIN or password. Sharing it hands over your account.' },
   { pattern: /\b(digital arrest|arrest warrant|fir (no|number|registered)|money laundering|cbi|narcotics|customs)\b/i, weight: 3, tactic: 'Fake authority', why: 'Police and agencies do not contact you by chat or video call to demand money or secrecy.' },
   { pattern: /\b(registration|processing|training|joining|security|refundable)\s+(fee|deposit|charge|amount)\b/i, weight: 3, tactic: 'Pay to get paid', why: 'Real jobs and prizes never ask you to pay first.' },
@@ -313,7 +313,7 @@ export function demoDecode(raw: string): DecodeResult {
   const top = flags[0]?.tactic;
 
   const copy = {
-    scam: { headline: 'This has the hallmarks of a scam', summary: `It combines several classic tricks${top ? `, starting with "${top.toLowerCase()}"` : ''}. Do not reply, click or pay.` },
+    scam: { headline: 'This has the hallmarks of a scam', summary: `It combines several classic tricks${top ? `, starting with "${top}"` : ''}. Do not reply, click or pay.` },
     suspicious: { headline: 'Be careful: this looks suspicious', summary: 'Some warning signs are here, but not enough to be sure. Check it yourself through an official channel before you act.' },
     likely_safe: { headline: 'No obvious warning signs', summary: 'Nothing here asks for secrets or money, or pushes you to rush. Still, if something feels off, check with the sender directly.' },
     unclear: { headline: 'Not enough to go on', summary: 'This is too short to judge. Paste the full message, including the sender and any link, for a better check.' },
@@ -356,7 +356,7 @@ export function demoLink(a: LinkOk, claim: string): LinkResult {
   const top = a.signals.slice().sort((x, y) => y.weight - x.weight)[0]?.tactic ?? said?.flags[0]?.tactic;
 
   const copy = {
-    scam: { headline: 'This link has the hallmarks of a scam', summary: `This link uses classic scam tricks${top ? `, starting with "${top.toLowerCase()}"` : ''}. Do not open it, log in or pay on it.` },
+    scam: { headline: 'This link has the hallmarks of a scam', summary: `This link uses classic scam tricks${top ? `, starting with "${top}"` : ''}. Do not open it, log in or pay on it.` },
     suspicious: { headline: 'Be careful: something is off about this link', summary: 'Some warning signs are here, but not enough to be sure. Do not enter details or pay until you have checked it through an official channel.' },
     likely_safe: { headline: 'No red flags in the address itself', summary: 'Nothing about the address is unusual. That does not prove the site is honest: scammers also use normal-looking addresses and "https". What matters is who sent it and what it asks you to do.' },
     unclear: { headline: 'Not enough to go on', summary: '' },

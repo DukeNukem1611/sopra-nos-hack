@@ -5,7 +5,7 @@ import { GAME_ICON, useArcadeStore } from '../arcade/meta';
 import { useCheckStore } from '../check/store';
 import { AccessControls } from '../components/AccessControls';
 import { Logo } from '../components/Logo';
-import { useT } from '../i18n/t';
+import { useReadAloud, useT } from '../i18n/t';
 import { useProgress } from '../progress/store';
 import { SCENARIO_ICON } from '../spar/icons';
 import { SCENARIOS, TACTICS, TACTIC_HINT, TACTIC_LABEL } from '../spar/scenarios';
@@ -21,6 +21,7 @@ interface Badge {
 /** /progress: badges, the tactics you have faced and your best scores. Everything is read from this device. */
 export function ProgressPage() {
   const t = useT();
+  useReadAloud(`${t('Your progress')}. ${t('Everything here is saved only on this device. Nothing is sent anywhere.')}`);
   const best = useArcadeStore((s) => s.best);
   const { before, after } = useCheckStore();
   const p = useProgress();
