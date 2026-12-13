@@ -13,13 +13,19 @@ interface ProgressStore {
   blocks: number;
   decodes: number;
   reports: number;
+  /** Best Trust Lab result, as a percentage of claims judged correctly. */
+  trustBest: number;
+  /** Best Feed Lab result, as a percentage of posts judged correctly. */
+  feedBest: number;
   recordSpar: (scenarioId: string, ending: SparEnding, debrief: Pick<Debrief, 'outcome' | 'tactics'>) => void;
   recordDecode: () => void;
   markReported: () => void;
+  recordTrust: (percent: number) => void;
+  recordFeed: (percent: number) => void;
   clear: () => void;
 }
 
-const EMPTY = { tactics: {}, played: [], safe: [], blocks: 0, decodes: 0, reports: 0 };
+const EMPTY = { tactics: {}, played: [], safe: [], blocks: 0, decodes: 0, reports: 0, trustBest: 0, feedBest: 0 };
 const add = (list: string[], id: string) => (list.includes(id) ? list : [...list, id]);
 
 /** The player's progress, kept only in this browser. Nothing is sent anywhere. */
@@ -40,6 +46,8 @@ export const useProgress = create<ProgressStore>()(
         }),
       recordDecode: () => set((s) => ({ decodes: s.decodes + 1 })),
       markReported: () => set((s) => ({ reports: s.reports + 1 })),
+      recordTrust: (percent) => set((s) => ({ trustBest: Math.max(s.trustBest, Math.round(percent)) })),
+      recordFeed: (percent) => set((s) => ({ feedBest: Math.max(s.feedBest ?? 0, Math.round(percent)) })),
       clear: () => set(EMPTY),
     }),
     { name: 'unhooked-progress-v1' },

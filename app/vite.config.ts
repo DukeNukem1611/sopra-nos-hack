@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
-const API_ROUTES = new Set(['spar', 'debrief', 'decode']);
+const API_ROUTES = new Set(['spar', 'debrief', 'decode', 'link']);
 
 /**
  * In `npm run dev`, serve /api/* from the same files Vercel deploys (api/*.ts),

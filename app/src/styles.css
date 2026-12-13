@@ -24,6 +24,8 @@
   --sky-soft: #ddebf8;
   --violet: #6450c8;
   --violet-soft: #e9e4fb;
+  --slate: #4b6070;
+  --slate-soft: #e9eef1;
 
   --good: #1d8656;
   --good-soft: #dcf1e5;
@@ -55,6 +57,7 @@
 .tone-coral { --tone: var(--coral); --tone-soft: var(--coral-soft); }
 .tone-sky { --tone: var(--sky); --tone-soft: var(--sky-soft); }
 .tone-violet { --tone: var(--violet); --tone-soft: var(--violet-soft); }
+.tone-slate { --tone: var(--slate); --tone-soft: var(--slate-soft); }
 
 /* ════════════════════════════════════════════════════════════════════════
    Base
@@ -2780,8 +2783,8 @@ button {
 }
 
 .home__mark--coral {
-  background: linear-gradient(transparent 62%, var(--coral-soft) 62%);
-  color: var(--coral);
+  background: linear-gradient(transparent 62%, var(--slate-soft) 62%);
+  color: var(--slate);
 }
 
 .home__restart {

@@ -1,7 +1,7 @@
 {
   "name": "Unhooked: practise against scammers",
   "short_name": "Unhooked",
-  "description": "Practise against an AI that talks like a real scammer, learn the tricks, then check the messages you really get.",
+  "description": "Practise spotting scams and reading algorithmic feeds where it is safe to get it wrong: an AI scammer, a feed that learns from you, and checks for what really reaches you.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

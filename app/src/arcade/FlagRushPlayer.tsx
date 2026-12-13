@@ -1,6 +1,6 @@
 import { ArrowRight, Mail, MessageCircle, MessageSquare, Send, Timer } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
-import { useT } from '../i18n/t';
+import { useReadAloud, useT } from '../i18n/t';
 import { segment } from '../ui/segment';
 import { clampScore } from './meta';
 import type { FlagRushGame, GameResult } from './types';
@@ -28,6 +28,7 @@ export function FlagRushPlayer({ game, onFinish }: Props) {
   // Translated snippets appear verbatim in the translated message (checked when the dictionary changes).
   const flags = current.flags.map((f) => ({ id: f.id, snippet: t(f.snippet) }));
   const key = (r: number, id: string) => `${r}:${id}`;
+  useReadAloud(t(current.text));
   const roundComplete = current.flags.every((f) => found.includes(key(round, f.id)));
 
   const finish = useCallback(() => {

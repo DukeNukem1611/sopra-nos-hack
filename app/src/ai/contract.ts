@@ -64,6 +64,26 @@ export interface DecodeResult {
   verify_steps: string[];
 }
 
+export interface LinkRequest {
+  /** The link as cleaned on the device: no password, query or fragment. */
+  url: string;
+  /** What the message said about the link, personal details already removed. Optional. */
+  claim?: string;
+  lang: Lang;
+}
+
+/** A decode result for a link, plus what the checker could and could not see. */
+export interface LinkResult extends DecodeResult {
+  host: string;
+  /** read: the page was opened and read. unavailable: it could not be. skipped: demo mode, address only. */
+  page: 'read' | 'unavailable' | 'skipped';
+  page_title?: string;
+  /** Set when the link redirected somewhere else. */
+  landed_on?: string;
+  /** Whether the page and the address support what the message claimed. Only when a claim was given. */
+  claim_check?: string;
+}
+
 /** Every response says whether it came from demo mode (scripted, no AI) or a real model. */
 export type WithMode<T> = T & { demo: boolean };
 

@@ -52,7 +52,7 @@ export function SparDebrief({ scenario, turns, ending, onReplay, onScore }: Prop
   }, [scenario.id, lang, turns, ending, attempt]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
-  useReadAloud(debrief ? `${debrief.title}. ${debrief.summary}` : null);
+  useReadAloud(debrief ? `${t(debrief.title)}. ${t(debrief.summary)}` : null);
 
   if (error) {
     return (
@@ -91,8 +91,8 @@ export function SparDebrief({ scenario, turns, ending, onReplay, onScore }: Prop
         <ScoreRing score={debrief.score} tier={tier} label={t(label)} />
         <div>
           <span className="eyebrow">{t(scenario.title)}</span>
-          <h1 className="display">{debrief.title}</h1>
-          <p className="lead">{debrief.summary}</p>
+          <h1 className="display">{t(debrief.title)}</h1>
+          <p className="lead">{t(debrief.summary)}</p>
         </div>
       </div>
 
@@ -113,7 +113,7 @@ export function SparDebrief({ scenario, turns, ending, onReplay, onScore }: Prop
                 {m.good ? <CircleCheck size={20} /> : <CircleX size={20} />}
                 <div>
                   <strong>“{m.quote}”</strong>
-                  <p>{m.note}</p>
+                  <p>{t(m.note)}</p>
                 </div>
               </li>
             ))}
@@ -132,8 +132,8 @@ export function SparDebrief({ scenario, turns, ending, onReplay, onScore }: Prop
                 </span>
                 <div>
                   <strong>{t(TACTIC_LABEL[x.tactic])}</strong>
-                  <blockquote className="flag-card__quote">“{x.quote}”</blockquote>
-                  <p>{x.explain}</p>
+                  <blockquote className="flag-card__quote">“{t(x.quote)}”</blockquote>
+                  <p>{t(x.explain)}</p>
                 </div>
               </li>
             ))}
@@ -148,7 +148,7 @@ export function SparDebrief({ scenario, turns, ending, onReplay, onScore }: Prop
           </h2>
           <ul className="bullets">
             {debrief.next_time.map((tip, i) => (
-              <li key={i}>{tip}</li>
+              <li key={i}>{t(tip)}</li>
             ))}
           </ul>
         </section>

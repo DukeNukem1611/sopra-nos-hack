@@ -7,6 +7,9 @@ export const LANGS = [
   { code: 'mr', name: 'मराठी', english: 'Marathi', bcp: 'mr-IN' },
   { code: 'ta', name: 'தமிழ்', english: 'Tamil', bcp: 'ta-IN' },
   { code: 'te', name: 'తెలుగు', english: 'Telugu', bcp: 'te-IN' },
+  { code: 'fr', name: 'Français', english: 'French', bcp: 'fr-FR' },
+  { code: 'es', name: 'Español', english: 'Spanish', bcp: 'es-ES' },
+  { code: 'de', name: 'Deutsch', english: 'German', bcp: 'de-DE' },
 ] as const;
 
 export type Lang = (typeof LANGS)[number]['code'];

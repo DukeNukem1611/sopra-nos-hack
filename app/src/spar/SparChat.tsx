@@ -40,7 +40,7 @@ export function SparChat({ scenario, coach, onEnd }: Props) {
 
   const playerTurns = turns.filter((x) => x.role === 'player').length;
   const lastScammer = [...turns].reverse().find((x) => x.role === 'scammer');
-  useReadAloud(lastScammer?.text ?? null);
+  useReadAloud(lastScammer ? t(lastScammer.text) : null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
@@ -161,7 +161,7 @@ export function SparChat({ scenario, coach, onEnd }: Props) {
             </div>
           ) : (
             <div key={i} className="spar__group">
-              {turn.text.split('\n').filter(Boolean).map((line, j) => (
+              {t(turn.text).split('\n').filter(Boolean).map((line, j) => (
                 <div key={j} className="bubble bubble--them">
                   {j === 0 && <span className="bubble__from">{t(scenario.contact.name)}</span>}
                   {line}
@@ -170,7 +170,7 @@ export function SparChat({ scenario, coach, onEnd }: Props) {
               {coach && notes[i] && (
                 <p className="coach-chip">
                   <Lightbulb size={14} aria-hidden="true" />
-                  <strong>{t(TACTIC_LABEL[notes[i].tactic])}</strong> {notes[i].note}
+                  <strong>{t(TACTIC_LABEL[notes[i].tactic])}</strong> {t(notes[i].note)}
                 </p>
               )}
             </div>

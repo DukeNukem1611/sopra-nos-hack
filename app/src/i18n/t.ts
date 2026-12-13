@@ -16,6 +16,9 @@ const LOADERS: Partial<Record<Lang, () => Promise<Dict>>> = {
   mr: () => import('./dict/mr').then((m) => m.MR),
   ta: () => import('./dict/ta').then((m) => m.TA),
   te: () => import('./dict/te').then((m) => m.TE),
+  fr: () => import('./dict/fr').then((m) => m.FR),
+  es: () => import('./dict/es').then((m) => m.ES),
+  de: () => import('./dict/de').then((m) => m.DE),
 };
 
 const useDicts = create<{ loaded: Partial<Record<Lang, Dict>> }>(() => ({ loaded: { hi: HI } }));

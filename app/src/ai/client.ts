@@ -4,6 +4,8 @@ import type {
   DebriefRequest,
   DecodeRequest,
   DecodeResult,
+  LinkRequest,
+  LinkResult,
   SparReply,
   SparRequest,
   WithMode,
@@ -45,4 +47,6 @@ export const api = {
     STATIC ? local().then((l) => l.debrief(req, signal)) : post<WithMode<Debrief>>('/api/debrief', req, signal),
   decode: (req: DecodeRequest, signal?: AbortSignal) =>
     STATIC ? local().then((l) => l.decode(req, signal)) : post<WithMode<DecodeResult>>('/api/decode', req, signal),
+  link: (req: LinkRequest, signal?: AbortSignal) =>
+    STATIC ? local().then((l) => l.link(req, signal)) : post<WithMode<LinkResult>>('/api/link', req, signal),
 };
