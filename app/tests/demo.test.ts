@@ -1,5 +1,9 @@
 // Demo-mode logic, redaction and scoring. Run: npm test
-import { demoDebrief, demoDecode, demoSpar } from '../server/demo.ts';
+import { demoDebrief, demoDecode, demoLink, demoSpar } from '../server/demo.ts';
+import { isBlockedAddress } from '../server/fetchPage.ts';
+import { analyzeUrl } from '../src/lib/linkcheck.ts';
+import { scoreCard, TRUST_CARDS } from '../src/trust/cards.ts';
+import { CHECK_STEPS, FEED_LENGTH, feedShift, OPENING, pickNext, POSTS, scoreSpot, scoreSteps, TECHNIQUE, type Reaction, type Seen } from '../src/feed/posts.ts';
 import { looksPersonal, redact } from '../src/lib/redact.ts';
 import { SCENARIOS, getScenario } from '../src/spar/scenarios.ts';
 
@@ -229,6 +233,112 @@ check('looksPersonal: fake aadhaar no spaces allowed', !looksPersonal('482199301
 check('looksPersonal: real phone blocked', looksPersonal('call me 9876543210', allowed));
 check('looksPersonal: real email blocked', looksPersonal('a.b@gmail.com', allowed));
 
+// ── 5. Link checker ──────────────────────────────────────────────────────────
+function linkVerdict(url: string, claim = '') {
+  const a = analyzeUrl(url);
+  if (!a.ok) return null;
+  return demoLink(a, claim).verdict;
+}
+const linkCases: [string, string | null][] = [
+  // lookalikes and tricks
+  ['http://sbi-kyc-update.in/login', 'scam'],
+  ['https://hdfc-bank-verify.com', 'scam'],
+  ['https://paytmkyc.xyz', 'scam'],
+  ['https://sbi.co.in@evil-site.top/x', 'scam'],
+  ['https://192.168.4.7/verify', 'suspicious'],
+  ['http://192.168.4.7/verify', 'scam'],
+  ['quickrupee-loan.com/app/loan.apk', 'scam'],
+  ['https://xn--pypal-4ve.com', 'suspicious'],
+  ['https://amazon-refund-support.online', 'scam'],
+  ['https://bit.ly/3xYz', 'suspicious'],
+  ['javascript:alert(1)', 'scam'],
+  // genuine addresses must not raise an alarm
+  ['https://www.sbi.co.in/web/personal-banking', 'likely_safe'],
+  ['https://onlinesbi.sbi', 'likely_safe'],
+  ['https://www.amazon.in/gp/help', 'likely_safe'],
+  ['https://accounts.google.com/signin', 'likely_safe'],
+  ['https://www.hdfcbank.com', 'likely_safe'],
+  ['https://incometax.gov.in/iec/foportal', 'likely_safe'],
+  ['https://myaadhaar.uidai.gov.in', 'likely_safe'],
+  ['https://www.wikipedia.org', 'likely_safe'],
+  ['www.bbc.co.uk/news', 'likely_safe'],
+  ['https://impots.gouv.fr', 'likely_safe'],
+  // not links at all
+  ['hello there', null],
+  ['hello', null],
+  ['', null],
+];
+for (const [url, expected] of linkCases) {
+  const got = linkVerdict(url);
+  check(`link "${url}"`, got === expected, `got ${got}`);
+}
+check('link: query and password are dropped', (() => {
+  const a = analyzeUrl('https://user:secret@example.com/pay?phone=9876543210&token=abc#frag');
+  return a.ok && !a.display.includes('secret') && !a.display.includes('9876543210') && !a.display.includes('?') && !a.display.includes('#');
+})());
+check('link: personal numbers in the path are redacted', (() => {
+  const a = analyzeUrl('https://example.com/u/9876543210/pay');
+  return a.ok && !a.display.includes('9876543210') && !(a.fetchUrl ?? '').includes('9876543210');
+})());
+check('link: every snippet appears in the displayed address', linkCases.every(([url]) => {
+  const a = analyzeUrl(url);
+  return !a.ok || a.signals.every((sig) => a.display.includes(sig.snippet));
+}));
+check('link: the claim adds weight to the verdict', linkVerdict('https://example.com', 'Dear customer, share your OTP immediately or your account will be blocked today') !== 'likely_safe');
+check('link: demo never claims to have read the page', (() => {
+  const a = analyzeUrl('https://example.com');
+  return a.ok && demoLink(a, '').page === 'skipped';
+})());
+
+// ── 6. Page fetching is limited to public addresses ─────────────────────────
+const blockedIps = ['127.0.0.1', '10.0.0.5', '192.168.1.1', '172.16.0.1', '169.254.169.254', '100.64.0.1', '0.0.0.0', '::1', 'fd00::1', 'fe80::1', '::ffff:127.0.0.1', '::ffff:7f00:1'];
+const publicIps = ['8.8.8.8', '93.184.216.34', '2606:4700:4700::1111'];
+for (const ip of blockedIps) check(`fetch blocks ${ip}`, isBlockedAddress(ip));
+for (const ip of publicIps) check(`fetch allows ${ip}`, !isBlockedAddress(ip));
+
+// ── 7. Trust Lab content and scoring ─────────────────────────────────────────
+check('trust: every card has claims', TRUST_CARDS.every((c) => c.claims.length >= 2 && c.ask && c.how && c.habit));
+check('trust: one card has nothing wrong', TRUST_CARDS.filter((c) => c.claims.every((x) => x.status === 'fine')).length === 1);
+check('trust: every other card has a problem and a fine claim', TRUST_CARDS.filter((c) => c.claims.some((x) => x.status !== 'fine')).every((c) => c.claims.some((x) => x.status === 'fine')));
+check('trust: flagging every bad claim scores full marks', TRUST_CARDS.every((c) => {
+  const picked = new Set(c.claims.flatMap((x, i) => (x.status !== 'fine' ? [i] : [])));
+  const s = scoreCard(c, picked);
+  return s.correct === c.claims.length && s.caught === s.problems && s.overChecked === 0;
+}));
+check('trust: flagging nothing misses every problem', TRUST_CARDS.every((c) => {
+  const s = scoreCard(c, new Set());
+  return s.caught === 0 && s.correct === c.claims.length - s.problems;
+}));
+check('trust: flagging everything is penalised', TRUST_CARDS.every((c) => {
+  const s = scoreCard(c, new Set(c.claims.map((_, i) => i)));
+  return s.overChecked === c.claims.length - s.problems;
+}));
+
+// ── 8. Feed Lab: content, ranking and scoring ───────────────────────────────
+const playFeed = (policy: (p: (typeof POSTS)[number]) => Reaction) => {
+  const h: Seen[] = [];
+  for (let p = pickNext(h); p; p = pickNext(h)) h.push({ id: p.id, reaction: policy(p) });
+  return h;
+};
+check('feed: ids are unique', new Set(POSTS.map((p) => p.id)).size === POSTS.length);
+check('feed: every trick post names a known technique and says how to check', POSTS.filter((p) => p.technique).every((p) => TECHNIQUE[p.technique!] && p.check && p.why));
+check('feed: every technique is used at least once', Object.keys(TECHNIQUE).every((k) => POSTS.some((p) => p.technique === k)));
+check('feed: a fine post can be heated (tone is not proof)', POSTS.some((p) => !p.technique && p.heat === 2));
+check('feed: a trick post can be calm-ish (tone is not proof)', POSTS.some((p) => p.technique && p.heat < 2));
+check('feed: the opening four are calm and fine', OPENING.every((id) => { const p = POSTS.find((x) => x.id === id)!; return p.heat === 0 && !p.technique; }));
+const skipAll = playFeed(() => 'skip');
+const shareHot = playFeed((p) => (p.heat === 2 ? 'share' : 'skip'));
+const likeCalm = playFeed((p) => (p.heat === 0 ? 'like' : 'skip'));
+check('feed: every run shows exactly FEED_LENGTH distinct posts', [skipAll, shareHot, likeCalm].every((h) => h.length === FEED_LENGTH && new Set(h.map((x) => x.id)).size === FEED_LENGTH));
+const tricks = (h: Seen[]) => scoreSpot(h, new Set()).tricks;
+check('feed: sharing heated posts brings more tricks than liking calm ones', tricks(shareHot) > tricks(likeCalm), `share ${tricks(shareHot)} vs calm ${tricks(likeCalm)}`);
+check('feed: even a silent scroller is tested with heated posts', skipAll.some((x) => POSTS.find((p) => p.id === x.id)!.heat === 2));
+check('feed: sharing heat makes the feed heated and narrow', feedShift(shareHot).truth.has('heated') && feedShift(shareHot).truth.has('narrowed'));
+check('feed: liking calm posts keeps the feed from heating up', !feedShift(likeCalm).truth.has('heated'));
+const allTricks = new Set(shareHot.filter((x) => POSTS.find((p) => p.id === x.id)!.technique).map((x) => x.id));
+check('feed: flagging exactly the tricks scores full marks', scoreSpot(shareHot, allTricks).correct === FEED_LENGTH);
+check('feed: flagging everything is penalised', scoreSpot(shareHot, new Set(shareHot.map((x) => x.id))).correct < FEED_LENGTH);
+check('feed: the good fact-check steps score full marks', scoreSteps(new Set(CHECK_STEPS.flatMap((s, i) => (s.good ? [i] : [])))).right === CHECK_STEPS.length);
 // ── Report ───────────────────────────────────────────────────────────────────
 console.log(`\nDecoder: scams caught ${tally.scamCaught}/${SCAMS.length} as scam, ${tally.scamWeak} as suspicious, ${tally.scamMissed} missed; safe messages ${tally.safeOk}/${SAFE.length} correct, ${tally.safeFalseAlarm} false alarms`);
 console.log(`\nPASS ${pass}  FAIL ${fails.length}`);

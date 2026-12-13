@@ -1,4 +1,4 @@
-import { Award, Ban, Eye, FileText, Gamepad2, Home, Lock, MessagesSquare, ScanSearch, ShieldCheck, TrendingUp, Trophy } from 'lucide-react';
+import { Award, Ban, Eye, Newspaper, FileText, Gamepad2, Home, Lock, MessagesSquare, Scale, ScanSearch, ShieldCheck, TrendingUp, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { GAMES } from '../arcade/games';
 import { GAME_ICON, useArcadeStore } from '../arcade/meta';
@@ -37,6 +37,8 @@ export function ProgressPage() {
     { id: 'reporter', Icon: FileText, name: 'Reporter', how: 'Copy or open a report for a scam message.', earned: p.reports > 0 },
     { id: 'gamer', Icon: Gamepad2, name: 'Quick learner', how: 'Play all four quick games.', earned: gamesPlayed === GAMES.length },
     { id: 'sharper', Icon: TrendingUp, name: 'Sharper than before', how: 'Score higher in the after-check than the before-check.', earned: !!before && !!after && after.correct > before.correct },
+    { id: 'calibrated', Icon: Scale, name: 'Calibrated', how: 'Judge 85% of the claims in the Trust Lab correctly.', earned: p.trustBest >= 85 },
+    { id: 'feed-aware', Icon: Newspaper, name: 'Feed aware', how: 'Judge 85% of the posts in the Feed Lab correctly.', earned: (p.feedBest ?? 0) >= 85 },
   ];
   const earned = badges.filter((b) => b.earned).length;
 

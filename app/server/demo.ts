@@ -1,7 +1,8 @@
 // Demo mode (AI_PROVIDER=demo, the default): no model, no API key.
 // Scripted scammer moves, a heuristic coach and a rule-based decoder, so every
 // screen works end to end before an AI provider is chosen. English only.
-import type { Debrief, DecodeResult, SparEnding, SparReply, SparTurn } from '../src/ai/contract.js';
+import type { Debrief, DecodeResult, LinkResult, SparEnding, SparReply, SparTurn } from '../src/ai/contract.js';
+import type { LinkOk } from '../src/lib/linkcheck.js';
 import type { SparScenario, Tactic } from '../src/spar/scenarios.js';
 
 interface Move {
@@ -334,5 +335,47 @@ export function demoDecode(raw: string): DecodeResult {
             'Open the official app or website yourself, or call the number printed on your card or the official site.',
             'If you shared details or paid, call 1930 right away and report at cybercrime.gov.in.',
           ],
+  };
+}
+
+// ── /api/link ──────────────────────────────────────────────────────────────
+
+/**
+ * Demo-mode link check: the address signals from src/lib/linkcheck.ts, plus the message rules when the
+ * player pasted what the message said. It never opens the page, and says so.
+ */
+export function demoLink(a: LinkOk, claim: string): LinkResult {
+  const said = claim.trim() ? demoDecode(claim) : null;
+  const claimWeight = said?.verdict === 'scam' ? 4 : said?.verdict === 'suspicious' ? 2 : 0;
+  const weight = a.weight + claimWeight;
+  const flags: DecodeResult['flags'] = [
+    ...a.signals.map((s) => ({ snippet: s.snippet, tactic: s.tactic, why: s.why })),
+    ...(said?.flags ?? []),
+  ];
+  const verdict: DecodeResult['verdict'] = weight >= 4 ? 'scam' : weight >= 2 ? 'suspicious' : 'likely_safe';
+  const top = a.signals.slice().sort((x, y) => y.weight - x.weight)[0]?.tactic ?? said?.flags[0]?.tactic;
+
+  const copy = {
+    scam: { headline: 'This link has the hallmarks of a scam', summary: `This link uses classic scam tricks${top ? `, starting with "${top.toLowerCase()}"` : ''}. Do not open it, log in or pay on it.` },
+    suspicious: { headline: 'Be careful: something is off about this link', summary: 'Some warning signs are here, but not enough to be sure. Do not enter details or pay until you have checked it through an official channel.' },
+    likely_safe: { headline: 'No red flags in the address itself', summary: 'Nothing about the address is unusual. That does not prove the site is honest: scammers also use normal-looking addresses and "https". What matters is who sent it and what it asks you to do.' },
+    unclear: { headline: 'Not enough to go on', summary: '' },
+  }[verdict];
+
+  return {
+    verdict,
+    ...copy,
+    flags,
+    ask_yourself: 'Who sent me this link, and could I reach the same page by typing the official address myself?',
+    verify_steps:
+      verdict === 'likely_safe'
+        ? ['Ask yourself if you expected this link. If not, do not open it.', 'If it mentions your account, open the official app or type the address yourself.']
+        : [
+            'Do not log in, pay or download anything from this link.',
+            'Open the official app, or type the organisation’s own website address yourself, and look for the same request there.',
+            'If you already entered details or paid, call 1930 right away and report at cybercrime.gov.in.',
+          ],
+    host: a.host,
+    page: 'skipped',
   };
 }

@@ -1,8 +1,9 @@
 // Demo mode running in the browser, for static hosting (GitHub Pages) where there is no /api server.
 // Same scripted logic the server uses with AI_PROVIDER=demo, so both behave identically.
-import { demoDebrief, demoDecode, demoSpar } from '../../server/demo';
+import { demoDebrief, demoDecode, demoLink, demoSpar } from '../../server/demo';
+import { analyzeUrl } from '../lib/linkcheck';
 import { getScenario } from '../spar/scenarios';
-import type { Debrief, DebriefRequest, DecodeRequest, DecodeResult, SparReply, SparRequest, WithMode } from './contract';
+import type { Debrief, DebriefRequest, DecodeRequest, DecodeResult, LinkRequest, LinkResult, SparReply, SparRequest, WithMode } from './contract';
 
 /** A short pause so the typing indicator shows, as it would with a real server. */
 const pause = (signal?: AbortSignal) =>
@@ -33,5 +34,11 @@ export const localApi = {
   async decode(req: DecodeRequest, signal?: AbortSignal): Promise<WithMode<DecodeResult>> {
     await pause(signal);
     return { ...demoDecode(req.text.trim().replace(/[<>]/g, '')), demo: true };
+  },
+  async link(req: LinkRequest, signal?: AbortSignal): Promise<WithMode<LinkResult>> {
+    await pause(signal);
+    const a = analyzeUrl(req.url);
+    if (!a.ok) throw new Error('That does not look like a web address. Paste the whole link.');
+    return { ...demoLink(a, (req.claim ?? '').replace(/[<>]/g, '')), demo: true };
   },
 };

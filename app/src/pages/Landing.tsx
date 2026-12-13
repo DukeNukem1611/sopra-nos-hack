@@ -1,4 +1,4 @@
-import { ArrowRight, Award, BookMarked, Bot, Fish, Gauge, Gamepad2, Play, RotateCcw, ScanSearch, ShieldAlert, ShieldCheck, Star } from 'lucide-react';
+import { ArrowRight, Award, BookMarked, Bot, Fish, Gauge, Gamepad2, Link2, Newspaper, Play, RotateCcw, Scale, ScanSearch, ShieldAlert, ShieldCheck, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { GAMES } from '../arcade/games';
 import { GAME_ICON, useArcadeStore } from '../arcade/meta';
@@ -14,7 +14,7 @@ import { useT } from '../i18n/t';
 import { SCENARIO_ICON } from '../spar/icons';
 import { SCENARIOS } from '../spar/scenarios';
 
-/** Home: three ways in. Spar (practise), Decode (real life), Games (quick drills). */
+/** Home: two equal halves (scams | fake news and feeds), then quick games. */
 export function Landing() {
   const { best, clear } = useArcadeStore();
   const clearChecks = useCheckStore((s) => s.clear);
@@ -37,6 +37,15 @@ export function Landing() {
         <nav className="home__nav" aria-label="Main">
           <Link to="/decode">
             <ScanSearch size={16} /> {t('Decode a message')}
+          </Link>
+          <Link to="/decode?mode=link">
+            <Link2 size={16} /> {t('Check a link')}
+          </Link>
+          <Link to="/trust">
+            <Scale size={16} /> {t('Trust Lab')}
+          </Link>
+          <Link to="/feed">
+            <Newspaper size={16} /> {t('Feed Lab')}
           </Link>
           <Link to="/check">
             <Gauge size={16} /> {t('Self-check')}
@@ -61,19 +70,26 @@ export function Landing() {
           {post}
         </h1>
         <p className="home__lede">
-          {t('Practise against an AI that talks like a real scammer, learn the tricks it uses on you, then check the messages you really get.')}
+          {t('Scams want your money. Algorithms want your attention. Practise against both where it is safe to get it wrong, then check what really reaches you.')}
         </p>
 
-        <section aria-labelledby="spar-title" className="home__block">
-          <div className="home__head">
+        <div className="home__split">
+        <section aria-labelledby="scams-title" className="pillar tone-sky">
+          <header className="pillar__head">
+            <span className="pillar__icon" aria-hidden="true">
+              <ShieldAlert size={22} />
+            </span>
             <div>
-              <h2 id="spar-title">
-                <Bot size={20} aria-hidden="true" /> {t('Spar with an AI scammer')}
-              </h2>
-              <p>{t('No multiple choice. Reply in your own words; it adapts, pushes and dodges like the real thing.')}</p>
+              <h2 id="scams-title">{t('Scams')}</h2>
+              <p>{t('Messages, calls and links that want your money or your details.')}</p>
             </div>
-          </div>
-          <ol className="game-tiles game-tiles--wide">
+          </header>
+
+          <h3 className="pillar__sub">
+            <Bot size={17} aria-hidden="true" /> {t('Spar with an AI scammer')}
+          </h3>
+          <p className="pillar__note">{t('No multiple choice. Reply in your own words; it adapts, pushes and dodges like the real thing.')}</p>
+          <ol className="game-tiles pillar__tiles">
             {SCENARIOS.map((s) => {
               const Icon = SCENARIO_ICON[s.icon];
               const score = best[`spar:${s.id}`];
@@ -100,7 +116,6 @@ export function Landing() {
               );
             })}
           </ol>
-        </section>
 
         <Link to="/decode" className="decode-cta tone-sky">
           <span className="game-tile__icon" aria-hidden="true">
@@ -113,11 +128,80 @@ export function Landing() {
           <ArrowRight size={20} aria-hidden="true" />
         </Link>
 
+        <Link to="/decode?mode=link" className="decode-cta tone-sky">
+          <span className="game-tile__icon" aria-hidden="true">
+            <Link2 size={24} />
+          </span>
+          <span>
+            <strong>{t('Not sure about a link?')}</strong>
+            <span>{t('Paste it without opening it. Make your own call first, then see what is off about the address.')}</span>
+          </span>
+          <ArrowRight size={20} aria-hidden="true" />
+        </Link>
+        </section>
+
+        <section aria-labelledby="news-title" className="pillar tone-slate">
+          <header className="pillar__head">
+            <span className="pillar__icon" aria-hidden="true">
+              <Newspaper size={22} />
+            </span>
+            <div>
+              <h2 id="news-title">{t('Your feed and the algorithm')}</h2>
+              <p>{t('Learn to read what your feed serves you, why it serves it, and which posts are built to get a reaction.')}</p>
+            </div>
+          </header>
+
+          <Link to="/feed" className="feature-card">
+            <span className="feature-card__top">
+              <span className="feature-card__badge">{t('New')}</span>
+              <strong>{t('Feed Lab: what is your feed doing to you?')}</strong>
+            </span>
+            <span className="feature-card__bars" aria-hidden="true">
+              {[0, 0, 1, 0, 1, 2, 1, 2, 2, 2, 2, 2].map((h, i) => (
+                <span key={i} className={`feature-card__bar heat-${h}`} />
+              ))}
+            </span>
+            <span className="feature-card__post" aria-hidden="true">
+              <span className="feature-card__who">
+                <b>Justice4Fans</b> @justice4fans_ · 25m
+              </span>
+              <span>EVERYONE is saying the umpire was paid off. Thousands agree. Just look at the comments 👇</span>
+              <span className="feature-card__replies">“Paid off 100%” · “paid off 100%!!” · “100% paid off”</span>
+              <span className="feature-card__ask">{t('Real outrage, or a fake crowd?')}</span>
+            </span>
+            <span className="feature-card__chips">
+              {['Fake crowd', 'Cropped quote', 'Fake expert', 'Hidden ad', 'AI-made photo', 'Fake notice'].map((c) => (
+                <span key={c}>{t(c)}</span>
+              ))}
+            </span>
+            <ol className="feature-card__steps">
+              <li>{t('Scroll a feed that learns from every like and share.')}</li>
+              <li>{t('Flag the fake posts: cropped quotes, fake crowds, fake notices.')}</li>
+              <li>{t('See how your own reactions made it angrier and narrower.')}</li>
+            </ol>
+            <span className="feature-card__go">
+              <Play size={12} fill="currentColor" /> {t('Start scrolling')} <ArrowRight size={16} aria-hidden="true" />
+            </span>
+          </Link>
+
+        <Link to="/trust" className="decode-cta tone-violet">
+          <span className="game-tile__icon" aria-hidden="true">
+            <Scale size={24} />
+          </span>
+          <span>
+            <strong>{t('Can you trust what the bot says?')}</strong>
+            <span>{t('Six AI answers, all sounding sure. Which claims would you check?')}</span>
+          </span>
+          <ArrowRight size={20} aria-hidden="true" />
+        </Link>
+        </section>
+        </div>
+
         <section aria-labelledby="play-title" className="home__block">
           <div className="home__head">
             <div>
               <h2 id="play-title">
-                <Gamepad2 size={20} aria-hidden="true" /> {t('Two-minute scam games')}
+                <Gamepad2 size={20} aria-hidden="true" /> {t('Two-minute games')}
               </h2>
               <p>{t('Quick drills you can forward to friends and family.')}</p>
             </div>
