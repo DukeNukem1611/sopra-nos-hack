@@ -8,4 +8,7 @@ export const HERO: Record<Lang, [string, string, string, string, string]> = {
   mr: ['', 'इथे जाळ्यात अडका', ', म्हणजे ', 'बाहेर कधीच अडकणार नाही', '.'],
   ta: ['', 'இங்கே வலையில் சிக்குங்கள்', ', அப்போதுதான் ', 'வெளியே ஒருபோதும் சிக்க மாட்டீர்கள்', '.'],
   te: ['', 'ఇక్కడ వలలో పడండి', ', అప్పుడు ', 'బయట ఎప్పుడూ పడరు', '.'],
+  fr: ['', 'Tombez dans le piège ici', ', pour ne jamais y tomber ', 'dans la vraie vie', '.'],
+  es: ['', 'Cae aquí', ', para no caer nunca ', 'ahí fuera', '.'],
+  de: ['', 'Fall hier darauf rein', ', damit du ', 'draußen nie darauf reinfällst', '.'],
 };

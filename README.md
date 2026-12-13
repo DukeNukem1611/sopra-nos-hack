@@ -21,8 +21,8 @@ they really receive.
 | Self-check | `/check` | Before/after test (two parallel sets of 3 scams + 3 safe) to measure learning. |
 | Library | `/library` | Short articles: job and internship scams, task scams, digital arrest, deepfakes, OTPs, KYC, reporting fraud. |
 
-Six languages on every screen: English, Hindi, Bengali, Marathi, Tamil and Telugu (each extra
-language loads only when chosen). Read-aloud, large text. Installable as an app and works offline
+Nine languages: English, Hindi, Bengali, Marathi, Tamil, Telugu, French, Spanish and German (each extra
+language loads only when chosen; adding one is a single dictionary file in `app/src/i18n/dict`). Read-aloud, large text. Installable as an app and works offline
 after the first visit. No accounts; nothing is stored on a server.
 
 The Bengali, Marathi, Tamil and Telugu translations are machine-assisted and should be reviewed by

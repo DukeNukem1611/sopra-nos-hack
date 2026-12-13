@@ -54,6 +54,9 @@ const AUDIENCE =
 function languageRule(lang: Lang): string {
   if (lang === 'en') return 'Write every player-facing string in simple English (around CEFR B1), since many players use English as a second language.';
   const { english } = langInfo(lang);
+  if (lang === 'fr' || lang === 'es' || lang === 'de') {
+    return `Write every player-facing string in ${english}, in simple everyday words (around CEFR B1). Keep names of Indian services and numbers (UPI, Aadhaar, 1930, cybercrime.gov.in) as they are.`;
+  }
   const script = { hi: 'Devanagari', mr: 'Devanagari', bn: 'Bengali', ta: 'Tamil', te: 'Telugu' }[lang];
   return `Write every player-facing string in ${english}, in ${script} script, in simple everyday words. Everyday English words Indians use (OTP, UPI, link, app, account) can stay in English.`;
 }

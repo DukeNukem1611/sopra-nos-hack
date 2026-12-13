@@ -1589,3 +1589,6 @@ a.topbar__module {
   font-size: 0.8rem;
   font-weight: 600;
 }
+
+/* Long words in some languages (e.g. German "Traumpraktikum") hyphenate instead of overflowing tiles. */
+.game-tile__title { hyphens: auto; overflow-wrap: anywhere; }
